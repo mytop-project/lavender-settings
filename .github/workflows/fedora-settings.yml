@@ -25,10 +25,10 @@ jobs:
           dnf -y install "${build_requires[@]}" 'qt6-qtbase-devel-6.12.*' 'qt6-qtdeclarative-devel-6.12.*'
           top="$RUNNER_TEMP/lavender-settings-rpmbuild"
           mkdir -p "$top/SOURCES" out
-          git archive --format=tar.gz --prefix=lavender-settings-6.8.4/ HEAD > "$top/SOURCES/lavender-settings-6.8.4.tar.gz"
-          rpmbuild -bb --define "_topdir $top" --define "build_release $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$spec"
+          git -c safe.directory="$GITHUB_WORKSPACE" archive --format=tar.gz --prefix=lavender-settings-6.8.4/ "$GITHUB_SHA" > "$top/SOURCES/lavender-settings-6.8.4.tar.gz"
+          rpmbuild -bb --define "_smp_ncpus_max 3" --define "_topdir $top" --define "build_release $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$spec"
           cp "$top"/RPMS/*/onii-lavender-settings-[0-9]*.rpm out/
-          git rev-parse HEAD > out/source-revision.txt
+          printf '%s\n' "$GITHUB_SHA" > out/source-revision.txt
           (cd out && sha256sum ./*.rpm source-revision.txt > SHA256SUMS)
       - name: Verify stock and Lavender Settings coexist
         shell: bash
