@@ -1,0 +1,65 @@
+name: Lavender Settings Fedora RPM
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fedora-45:
+    runs-on: ubuntu-24.04
+    container: fedora:45
+    steps:
+      - name: Prepare source checkout
+        run: dnf -y install git rpm-build findutils
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build Fedora 45 RPM
+        shell: bash
+        run: |
+          set -euo pipefail
+          spec=packaging/onii-lavender-settings.spec
+          mapfile -t build_requires < <(sed -n 's/^BuildRequires:[[:space:]]*//p' "$spec")
+          dnf -y install "${build_requires[@]}" 'qt6-qtbase-devel-6.12.*' 'qt6-qtdeclarative-devel-6.12.*'
+          top="$RUNNER_TEMP/lavender-settings-rpmbuild"
+          mkdir -p "$top/SOURCES" out
+          git archive --format=tar.gz --prefix=lavender-settings-6.8.4/ HEAD > "$top/SOURCES/lavender-settings-6.8.4.tar.gz"
+          rpmbuild -bb --define "_topdir $top" --define "build_release $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$spec"
+          cp "$top"/RPMS/*/onii-lavender-settings-[0-9]*.rpm out/
+          git rev-parse HEAD > out/source-revision.txt
+          (cd out && sha256sum ./*.rpm source-revision.txt > SHA256SUMS)
+      - name: Verify stock and Lavender Settings coexist
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf -y install 'plasma-systemsettings-6.8.4' 'plasma-workspace-6.8.4' 'plasma-desktop-6.8.4' xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon
+          rpm -q plasma-systemsettings --qf '[%{FILENAMES}\n]' | sort -u > stock-files
+          rpm -V plasma-systemsettings > stock-before || true
+          dnf -y install out/onii-lavender-settings-*.rpm
+          rpm -V plasma-systemsettings > stock-after || true
+          diff -u stock-before stock-after
+          rpm -q onii-lavender-settings --qf '[%{FILENAMES}\n]' | sort -u > lavender-files
+          comm -12 stock-files lavender-files | while read -r f; do if test ! -d "$f"; then echo "Conflicting file: $f" >&2; exit 1; fi; done
+          test -x /usr/bin/lavender-settings
+          grep -Fx 'Exec=lavender-settings' /usr/share/applications/com.oniimediaworks.lavendersettings.desktop
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          export QT_QUICK_BACKEND=software QT_QPA_PLATFORM=xcb LANG=C.UTF-8
+          dbus-run-session -- xvfb-run -a bash -euc '
+            lavender-settings --help | grep -F "Settings for the Onii Rainbow Lavender desktop"
+            lavender-settings --list > lavender-modules
+            systemsettings --list > stock-modules
+            grep -Eq "kcm_[a-z]" lavender-modules
+            grep -Eq "kcm_[a-z]" stock-modules
+            systemsettings >stock-log 2>&1 & stock=$!
+            lavender-settings >lavender-log 2>&1 & lavender=$!
+            trap "kill $stock $lavender 2>/dev/null || true" EXIT
+            sleep 6
+            if ! kill -0 "$stock" "$lavender"; then cat stock-log lavender-log; exit 1; fi
+            busctl --user list --no-legend > settings-bus
+            grep -F org.kde.systemsettings settings-bus
+            grep -Ei "(oniimediaworks.*lavender|lavender-settings)" settings-bus
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: onii-lavender-settings-fedora-45-x86_64
+          path: out/
+          if-no-files-found: error

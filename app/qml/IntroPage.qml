@@ -41,14 +41,14 @@ Rectangle {
                     implicitHeight: Kirigami.Units.iconSizes.medium
                 }
                 Kirigami.Heading {
-                    text: i18n("Plasma")
+                    text: i18n("Onii Rainbow")
                     level: 1
                     font.weight: Font.Bold
                 }
             }
 
             Kirigami.Heading {
-                text: i18n("System Settings")
+                text: i18n("Lavender Settings")
                 level: 1
             }
         }

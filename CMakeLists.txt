@@ -72,23 +72,15 @@ target_link_libraries(systemsettings_debug Qt::Core)
 ecm_qt_declare_logging_category(systemsettings_debug
     HEADER systemsettings_app_debug.h
     IDENTIFIER SYSTEMSETTINGS_APP_LOG
-    CATEGORY_NAME org.kde.systemsettings.app
+    CATEGORY_NAME com.oniimediaworks.lavendersettings.app
     DESCRIPTION "systemsettings"
     EXPORT SYSTEMSETTINGS
 )
 
+# This downstream package only adds the Lavender application. Stock
+# System Settings supplies KDE's category metadata and translations.
 add_subdirectory(app)
-add_subdirectory(categories)
-if(KF6DocTools_FOUND)
-    add_subdirectory(doc)
-    kdoctools_install(po)
-endif()
-add_subdirectory(runner)
-add_subdirectory(appiumtests)
-
-ecm_qt_install_logging_categories(EXPORT SYSTEMSETTINGS FILE systemsettings.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
-
-ki18n_install(po)
+ecm_qt_install_logging_categories(EXPORT SYSTEMSETTINGS FILE lavender-settings.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
 # add clang-format target for all our real source files
 file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES *.cpp *.h)

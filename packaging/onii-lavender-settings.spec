@@ -1,0 +1,66 @@
+%{!?build_release:%global build_release 0}
+Name:           onii-lavender-settings
+Version:        6.8.4
+Release:        0.1.%{build_release}.unstable%{?dist}
+Summary:        Lavender Settings for the Onii Rainbow desktop
+License:        BSD-2-Clause AND CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND LGPL-2.0-only AND LGPL-2.1-or-later AND (GPL-2.0-only OR GPL-3.0-only)
+URL:            https://github.com/mytop-project/lavender-settings
+Source0:        lavender-settings-%{version}.tar.gz
+
+BuildRequires:  gcc-c++
+BuildRequires:  cmake
+BuildRequires:  ninja-build
+BuildRequires:  desktop-file-utils
+BuildRequires:  extra-cmake-modules
+BuildRequires:  cmake(Qt6Widgets)
+BuildRequires:  cmake(Qt6Quick)
+BuildRequires:  cmake(Qt6Qml)
+BuildRequires:  cmake(Qt6QuickWidgets)
+BuildRequires:  cmake(KF6Auth)
+BuildRequires:  cmake(KF6Crash)
+BuildRequires:  cmake(KF6ItemViews)
+BuildRequires:  cmake(KF6ItemModels)
+BuildRequires:  cmake(KF6KCMUtils)
+BuildRequires:  cmake(KF6I18n)
+BuildRequires:  cmake(KF6KIO)
+BuildRequires:  cmake(KF6Service)
+BuildRequires:  cmake(KF6IconThemes)
+BuildRequires:  cmake(KF6WidgetsAddons)
+BuildRequires:  cmake(KF6WindowSystem)
+BuildRequires:  cmake(KF6XmlGui)
+BuildRequires:  cmake(KF6DBusAddons)
+BuildRequires:  cmake(KF6Config)
+BuildRequires:  cmake(KF6GuiAddons)
+BuildRequires:  cmake(KF6Kirigami)
+BuildRequires:  cmake(KF6JobWidgets)
+BuildRequires:  cmake(KF6Runner)
+BuildRequires:  cmake(KF6ColorScheme)
+BuildRequires:  cmake(PlasmaActivities)
+
+Requires:       plasma-systemsettings = %{version}
+Requires:       (qt6-qtbase >= 6.12 with qt6-qtbase < 6.13)
+Requires:       (qt6-qtdeclarative >= 6.12 with qt6-qtdeclarative < 6.13)
+
+%description
+A separately installable KDE System Settings downstream for Lavender.
+Adds the Lavender application alongside the stock application and reuses
+its matching KDE categories and translations. This initial package does
+not include compositor display or environment-management modules.
+
+%prep
+%autosetup -n lavender-settings-%{version}
+
+%build
+%cmake -G Ninja -DBUILD_TESTING=OFF -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
+%cmake_build
+
+%install
+%cmake_install
+desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
+
+%files
+%license LICENSES/*
+%doc README.md
+%{_bindir}/lavender-settings
+%{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
+%{_datadir}/qlogging-categories6/lavender-settings.categories

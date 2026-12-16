@@ -63,14 +63,8 @@ target_link_libraries(systemsettings PRIVATE
 
 kconfig_target_kcfg_file(systemsettings FILE systemsettings-config.kcfg CLASS_NAME Settings MUTATORS)
 
+set_target_properties(systemsettings PROPERTIES OUTPUT_NAME lavender-settings)
 install(TARGETS systemsettings ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(PROGRAMS kdesystemsettings.desktop systemsettings.desktop DESTINATION ${KDE_INSTALL_APPDIR})
-install(DIRECTORY DESTINATION "${KDE_INSTALL_FULL_DATAROOTDIR}/kglobalaccel")
-install(
-    CODE "execute_process(COMMAND \"${CMAKE_COMMAND}\" -E create_symlink \"${KDE_INSTALL_FULL_APPDIR}/systemsettings.desktop\" \"\$ENV{DESTDIR}${KDE_INSTALL_FULL_DATAROOTDIR}/kglobalaccel/systemsettings.desktop\")"
-)
-install(FILES org.kde.systemsettings.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
-install(FILES systemsettings.zsh RENAME _systemsettings DESTINATION ${KDE_INSTALL_ZSHAUTOCOMPLETEDIR})
-install(FILES systemsettings-config.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+install(FILES com.oniimediaworks.lavendersettings.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
 ecm_finalize_qml_module(systemsettings)

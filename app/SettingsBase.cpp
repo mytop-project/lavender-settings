@@ -7,6 +7,7 @@
  */
 
 #include "SettingsBase.h"
+#include <QApplication>
 #include "ModuleView.h"
 #include "SidebarMode.h"
 #include "kcmmetadatahelpers.h"
@@ -54,7 +55,7 @@ SettingsBase::SettingsBase(SidebarMode::ApplicationMode mode, const QString &sta
         setWindowTitle(i18nd("systemsettings", "Info Center"));
         setWindowIcon(QIcon::fromTheme(QStringLiteral("hwinfo")));
     } else {
-        setWindowTitle(i18nd("systemsettings", "System Settings"));
+        setWindowTitle(QApplication::applicationDisplayName());
         setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-system")));
     }
 

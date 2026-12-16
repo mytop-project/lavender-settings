@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Lavender Settings
+GenericName=Desktop Settings
+Comment=Configure the Onii Rainbow Lavender desktop
+Exec=lavender-settings
+TryExec=lavender-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;Qt;KDE;
+StartupNotify=true

@@ -28,15 +28,8 @@ int main(int argc, char *argv[])
     format.setOption(QSurfaceFormat::ResetNotification);
     QSurfaceFormat::setDefaultFormat(format);
 
-    // Make sure the binary name is either kinfocenter or systemsettings,
-    // Anything else will just be considered as "systemsettings"
-    const QString executableName = QString::fromUtf8(argv[0]);
-    QString binaryName = QStringLiteral("systemsettings");
-    SidebarMode::ApplicationMode mode = SidebarMode::SystemSettings;
-    if (executableName.endsWith(QLatin1String("kinfocenter"))) {
-        binaryName = QStringLiteral("kinfocenter");
-        mode = SidebarMode::InfoCenter;
-    }
+    const QString binaryName = QStringLiteral("lavender-settings");
+    constexpr auto mode = SidebarMode::SystemSettings;
 
     // TODO: This should be removed when all kcms are ported to the new forms, so will switch
     // them all to the cards look
@@ -53,36 +46,14 @@ int main(int argc, char *argv[])
     // The ki18n application domain must be set before we make any i18n() calls.
     KLocalizedString::setApplicationDomain(QByteArrayLiteral("systemsettings"));
 
-    KAboutData aboutData;
-
-    if (mode == SidebarMode::InfoCenter) {
-        // About data
-        aboutData = KAboutData(QStringLiteral("kinfocenter"),
-                               i18n("Info Center"),
-                               QStringLiteral(PROJECT_VERSION),
-                               i18n("Centralized and convenient overview of system information."),
-                               KAboutLicense::GPL,
-                               i18n("(c) 2009, Ben Cooksley"));
-        aboutData.setDesktopFileName(QStringLiteral("org.kde.kinfocenter"));
-
-        application.setWindowIcon(QIcon::fromTheme(QStringLiteral("hwinfo")));
-
-    } else {
-        aboutData = KAboutData(QStringLiteral("systemsettings"),
-                               i18n("System Settings"),
-                               QStringLiteral(PROJECT_VERSION),
-                               i18n("Central configuration center by KDE."),
-                               KAboutLicense::GPL,
-                               i18n("(c) 2009, Ben Cooksley"));
-
-        if (qEnvironmentVariableIsSet("KDE_FULL_SESSION")) {
-            aboutData.setDesktopFileName(QStringLiteral("systemsettings"));
-        } else {
-            aboutData.setDesktopFileName(QStringLiteral("kdesystemsettings"));
-        }
-
-        application.setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-system")));
-    }
+    KAboutData aboutData(binaryName,
+                         i18n("Lavender Settings"),
+                         QStringLiteral(PROJECT_VERSION),
+                         i18n("Settings for the Onii Rainbow Lavender desktop, based on KDE System Settings."),
+                         KAboutLicense::GPL,
+                         i18n("(c) 2009, Ben Cooksley"));
+    aboutData.setDesktopFileName(QStringLiteral("com.oniimediaworks.lavendersettings"));
+    application.setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-system")));
 
     aboutData.addAuthor(i18n("Ben Cooksley"), i18n("Maintainer"), QStringLiteral("bcooksley@kde.org"));
     aboutData.addAuthor(i18n("Marco Martin"), i18n("Author"), QStringLiteral("mart@kde.org"));
@@ -91,7 +62,7 @@ int main(int argc, char *argv[])
 
     KAboutData::setApplicationData(aboutData);
 
-    QCoreApplication::setOrganizationDomain(QStringLiteral("kde.org"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("oniimediaworks.com"));
 
     QCommandLineParser parser;
 
