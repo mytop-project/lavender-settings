@@ -34,6 +34,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # PowerDevil brings udev, which requires the full matching systemd.
+          # Swap only the conflicting tmpfiles provider in this disposable CI image.
+          if rpm -q systemd-standalone-tmpfiles; then
+            dnf -y swap systemd-standalone-tmpfiles systemd
+          fi
           dnf -y install 'plasma-systemsettings-6.8.4' 'plasma-workspace-6.8.4' 'plasma-desktop-6.8.4' xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon systemd
           rpm -q plasma-systemsettings --qf '[%{FILENAMES}\n]' | sort -u > stock-files
           rpm -V plasma-systemsettings > stock-before || true
