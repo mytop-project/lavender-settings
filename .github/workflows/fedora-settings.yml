@@ -1,6 +1,9 @@
 name: Lavender Settings Fedora RPM
 on:
   workflow_dispatch:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/fedora-settings.yml']
 permissions:
   contents: read
 jobs:
@@ -31,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dnf -y install 'plasma-systemsettings-6.8.4' 'plasma-workspace-6.8.4' 'plasma-desktop-6.8.4' xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon
+          dnf -y install 'plasma-systemsettings-6.8.4' 'plasma-workspace-6.8.4' 'plasma-desktop-6.8.4' xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon systemd
           rpm -q plasma-systemsettings --qf '[%{FILENAMES}\n]' | sort -u > stock-files
           rpm -V plasma-systemsettings > stock-before || true
           dnf -y install out/onii-lavender-settings-*.rpm
