@@ -65,6 +65,7 @@ kconfig_target_kcfg_file(systemsettings FILE systemsettings-config.kcfg CLASS_NA
 
 set_target_properties(systemsettings PROPERTIES OUTPUT_NAME lavender-settings)
 install(TARGETS systemsettings ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(PROGRAMS lavender-settings-launch DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES com.oniimediaworks.lavendersettings.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
 ecm_finalize_qml_module(systemsettings)

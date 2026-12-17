@@ -1,0 +1,21 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Starts Lavender Settings. In a Carabiner session the compositor starts it, over
+# a connection that may read and change the displays, so the Display page works.
+# Anywhere else, or if the compositor does not answer, it starts normally.
+page=
+if [ "$#" -le 1 ]; then
+    case "${1-}" in
+        "") ;;
+        *[!a-z0-9_.-]*|-*) page=--direct ;;
+        *) page=$1 ;;
+    esac
+else
+    page=--direct
+fi
+if [ "$page" != --direct ] && command -v busctl >/dev/null 2>&1 \
+        && busctl --user --timeout=3 call org.mytop.Carabiner /org/mytop/Carabiner \
+            org.mytop.Carabiner OpenSettings s "$page" >/dev/null 2>&1; then
+    exit 0
+fi
+exec lavender-settings "$@"

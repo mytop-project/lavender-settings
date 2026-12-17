@@ -48,7 +48,8 @@ jobs:
           rpm -q onii-lavender-settings --qf '[%{FILENAMES}\n]' | sort -u > lavender-files
           comm -12 stock-files lavender-files | while read -r f; do if test ! -d "$f"; then echo "Conflicting file: $f" >&2; exit 1; fi; done
           test -x /usr/bin/lavender-settings
-          grep -Fx 'Exec=lavender-settings' /usr/share/applications/com.oniimediaworks.lavendersettings.desktop
+          test -x /usr/bin/lavender-settings-launch
+          grep -Fx 'Exec=lavender-settings-launch %U' /usr/share/applications/com.oniimediaworks.lavendersettings.desktop
           export XDG_RUNTIME_DIR="$(mktemp -d)"
           export QT_QUICK_BACKEND=software QT_QPA_PLATFORM=xcb LANG=C.UTF-8
           dbus-run-session -- xvfb-run -a bash -euc '

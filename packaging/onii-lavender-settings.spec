@@ -62,5 +62,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.la
 %license LICENSES/*
 %doc README.md
 %{_bindir}/lavender-settings
+%{_bindir}/lavender-settings-launch
 %{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
 %{_datadir}/qlogging-categories6/lavender-settings.categories
