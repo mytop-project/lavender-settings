@@ -56,6 +56,11 @@ jobs:
             lavender-settings --help | grep -F "Settings for the Onii Rainbow Lavender desktop"
             lavender-settings --list > lavender-modules
             systemsettings --list > stock-modules
+            # The sidebar must have pages, and the Display page must be among them.
+            LAVENDER_SETTINGS_DUMP_MENU=1 QT_LOGGING_RULES="*.debug=false" timeout 60 lavender-settings > lavender-menu 2>lavender-menu-log || true
+            cat lavender-menu
+            test "$(grep -c "^PAGE " lavender-menu)" -ge 10
+            grep -q "^PAGE .* kcm_kscreen$" lavender-menu
             grep -Eq "kcm_[a-z]" lavender-modules
             grep -Eq "kcm_[a-z]" stock-modules
             systemsettings >stock-log 2>&1 & stock=$!

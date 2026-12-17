@@ -16,6 +16,8 @@
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QLoggingCategory>
+#include <functional>
+#include <cstdio>
 #include <QMenu>
 #include <QMenuBar>
 #include <QScreen>
@@ -118,6 +120,23 @@ void SettingsBase::initApplication()
             infoItem->setMetaData(metaData);
             qCDebug(SYSTEMSETTINGS_APP_LOG) << "Added " << metaData.pluginId();
         }
+    }
+
+    if (qEnvironmentVariableIsSet("LAVENDER_SETTINGS_DUMP_MENU")) {
+        // For the CI check: print the sidebar (category path and page id) and quit.
+        const std::function<void(MenuItem *, const QString &)> dump = [&dump](MenuItem *item, const QString &path) {
+            for (MenuItem *child : item->children()) {
+                const QString here = path + QLatin1Char('/') + child->name();
+                if (child->children().isEmpty() && !child->isCategoryOwner()) {
+                    std::printf("PAGE %s %s\n", here.toLocal8Bit().constData(), child->metaData().pluginId().toLocal8Bit().constData());
+                } else {
+                    dump(child, here);
+                }
+            }
+        };
+        dump(rootModule, QString());
+        std::fflush(stdout);
+        QTimer::singleShot(0, qApp, &QCoreApplication::quit);
     }
 
     loadCurrentView();
