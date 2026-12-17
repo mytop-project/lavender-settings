@@ -98,8 +98,15 @@ void SettingsBase::initApplication()
     auto source = m_mode == SidebarMode::InfoCenter ? MetaDataSource::KInfoCenter : MetaDataSource::SystemSettings;
     pluginModules = findKCMsMetaData(source) << findExternalKCMModules(source);
 
-    const QStringList dirs = QStandardPaths::locateAll(QStandardPaths::AppDataLocation, QStringLiteral("categories"), QStandardPaths::LocateDirectory);
+    // The category files belong to the stock System Settings package, which installs them under
+    // systemsettings/categories. Lavender Settings has its own application name, so its own
+    // data directory has none; without the stock directory the sidebar is empty.
+    QStringList dirs = QStandardPaths::locateAll(QStandardPaths::AppDataLocation, QStringLiteral("categories"), QStandardPaths::LocateDirectory);
+    dirs += QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("systemsettings/categories"), QStandardPaths::LocateDirectory);
     categories = KFileUtils::findAllUniqueFiles(dirs, QStringList(QStringLiteral("*.desktop")));
+    if (categories.isEmpty()) {
+        qCWarning(SYSTEMSETTINGS_APP_LOG) << "No settings categories found; the sidebar will be empty. Searched:" << dirs;
+    }
 
     rootModule = new MenuItem(true, nullptr);
     initMenuList(rootModule);

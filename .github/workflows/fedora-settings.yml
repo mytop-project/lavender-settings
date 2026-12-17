@@ -63,6 +63,7 @@ jobs:
             trap "kill $stock $lavender 2>/dev/null || true" EXIT
             sleep 6
             if ! kill -0 "$stock" "$lavender"; then cat stock-log lavender-log; exit 1; fi
+            if grep -F "No settings categories found" lavender-log; then cat lavender-log; exit 1; fi
             busctl --user list --no-legend > settings-bus
             grep -F org.kde.systemsettings settings-bus
             grep -Ei "(oniimediaworks.*lavender|lavender-settings)" settings-bus
