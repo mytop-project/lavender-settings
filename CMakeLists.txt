@@ -8,6 +8,17 @@ set(QT_MIN_VERSION "6.11.0")
 set(KF6_MIN_VERSION "6.30.0")
 set(KDE_COMPILERSETTINGS_LEVEL "5.82")
 
+# The Devices page (tracker #1012): built with Lavender Settings when LAVENDER_SETTINGS_DEVICES is on, or alone for
+# Alpine edge with LAVENDER_SETTINGS_DEVICES_ONLY.
+option(LAVENDER_SETTINGS_DEVICES "Build the Devices page and quick setting with Lavender Settings" OFF)
+option(LAVENDER_SETTINGS_DEVICES_ONLY "Build only the Devices page and quick setting" OFF)
+if(LAVENDER_SETTINGS_DEVICES_ONLY)
+    set(CMAKE_CXX_STANDARD 20)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/kcms/devices/devices-only.cmake)
+    return()
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -80,6 +91,10 @@ ecm_qt_declare_logging_category(systemsettings_debug
 # This downstream package only adds the Lavender application. Stock
 # System Settings supplies KDE's category metadata and translations.
 add_subdirectory(app)
+if(LAVENDER_SETTINGS_DEVICES)
+    add_subdirectory(kcms/devices)
+    add_subdirectory(quicksettings/devices)
+endif()
 ecm_qt_install_logging_categories(EXPORT SYSTEMSETTINGS FILE lavender-settings.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
 # add clang-format target for all our real source files

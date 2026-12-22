@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KPackage/GenericQML",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Onii Mediaworks"
+            }
+        ],
+        "Description": "Connected devices, with Ring and Send a file",
+        "Icon": "network-connect",
+        "Id": "com.oniimediaworks.lilac.quicksetting.devices",
+        "License": "GPL",
+        "Name": "Devices"
+    }
+}

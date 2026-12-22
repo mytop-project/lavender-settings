@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Description": "Pair your phone, computers and handhelds, and choose what each may do",
+        "FormFactors": ["handset", "tablet", "desktop"],
+        "Icon": "network-connect",
+        "Name": "Devices"
+    },
+    "X-KDE-Keywords": "pair,pairing,devices,kde connect,windowcast,phone,computer,handheld",
+    "X-KDE-System-Settings-Parent-Category": "network",
+    "X-KDE-Weight": 60
+}

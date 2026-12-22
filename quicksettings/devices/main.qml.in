@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Onii Mediaworks
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The Devices quick setting (tracker #1012 section 9, screen D). Built twice from this file: for stock Plasma Mobile
+// (stage 1) and for the Lilac session, whose quick settings module has Rainbow names (stage 2).
+import QtQuick
+import @QUICKSETTINGS_MODULE@ as QS
+import com.oniimediaworks.rainbow.devices as Devices
+
+QS.QuickSetting {
+    id: tile
+    text: i18nc("@label quick setting", "Devices")
+    icon: "network-connect"
+    status: client.connected.length > 0 ? i18ncp("@info", "%1 connected", "%1 connected", client.connected.length)
+                                         : i18nc("@info", "None connected")
+    enabled: client.connected.length > 0
+    settingsCommand: "plasma-open-settings kcm_rainbow_devices"
+
+    property Devices.DevicesClient client: Devices.DevicesClient {}
+    property var sheet: null
+
+    function toggle() {
+        if (!sheet) {
+            sheet = sheetComponent.createObject(tile, { client: tile.client })
+        }
+        sheet.show()
+        sheet.raise()
+    }
+
+    Component {
+        id: sheetComponent
+        Devices.TileSheet {}
+    }
+}

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Installs onii-rainbow-devices beside stock Plasma Mobile and its settings app in a clean alpine:edge container.
+# onii-rainbow-agent comes from droidtop-agent's CI and is not in this container, so that dependency is skipped.
+set -eu
+arch=$(apk --print-arch); dir=/w/out/$arch
+cp "$dir"/*.rsa.pub /etc/apk/keys/
+apk add --no-cache plasma-mobile plasma-settings kirigami kf6-kcmutils >/dev/null
+apk add --no-cache --force-broken-world "$dir"/onii-rainbow-devices-[0-9]*.apk || apk add --no-cache --no-deps "$dir"/onii-rainbow-devices-[0-9]*.apk
+apk info -L onii-rainbow-devices
+for f in usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_rainbow_devices.so \
+         usr/share/plasma/quicksettings/com.oniimediaworks.lilac.quicksetting.devices/metadata.json \
+         usr/share/plasma/quicksettings/com.oniimediaworks.lilac.quicksetting.devices/contents/ui/main.qml; do
+    test -e "/$f" || { echo "missing /$f" >&2; exit 1; }
+done
+find /usr/lib/qt6/qml/com/oniimediaworks/rainbow/devices -name qmldir | grep -q . || { echo "QML module not installed" >&2; exit 1; }
+# The page loads in a QML engine with the stock modules it imports (no window system needed).
+cat > /tmp/load.qml <<'QML'
+import QtQuick
+import com.oniimediaworks.rainbow.devices as Devices
+Item { Component.onCompleted: { console.log("kinds:", Devices.Kinds.label("phone")); Qt.quit() } }
+QML
+apk add --no-cache qt6-qtdeclarative >/dev/null
+QT_QPA_PLATFORM=offscreen timeout 30 /usr/lib/qt6/bin/qml /tmp/load.qml 2>&1 | tee /tmp/qml.log || true
+grep -q 'kinds:' /tmp/qml.log || { echo "the QML module did not load" >&2; exit 1; }
+echo "installed beside stock plasma-mobile and plasma-settings"

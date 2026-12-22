@@ -1,0 +1,38 @@
+name: Devices page (Alpine edge)
+# The Devices page and quick setting alone (kcms/devices, quicksettings/devices; tracker #1012 stage 1), built and
+# tested for Alpine edge, artifacts in the shape carabiner's apk repository pins.
+on:
+  push:
+    branches: [develop, unstable]
+    paths: ["kcms/devices/**", "quicksettings/devices/**", "packaging/alpine-edge/**", ".github/workflows/devices-alpine-edge.yml", "CMakeLists.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    name: onii-rainbow-devices (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-24.04}
+          - {arch: aarch64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: The vendored Devices1 XML matches droidtop-agent at its pin
+        run: |
+          pin=$(cat kcms/devices/dbus/upstream-pin.txt)
+          curl -fsSL "https://raw.githubusercontent.com/mytop-project/droidtop-agent/$pin/docs/dbus/com.oniimediaworks.rainbow.Devices1.xml" -o /tmp/upstream.xml
+          diff -u /tmp/upstream.xml kcms/devices/dbus/com.oniimediaworks.rainbow.Devices1.xml
+      - name: Build and test in alpine:edge
+        run: docker run --rm -v "$PWD:/w" -w /w -e PKGREL=${{ github.run_number }} alpine:edge sh /w/packaging/alpine-edge/ci-build.sh
+      - name: Install beside stock Plasma Mobile and load the QML module
+        run: docker run --rm -v "$PWD:/w" -w /w alpine:edge sh /w/packaging/alpine-edge/ci-install-test.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rainbow-devices-alpine-edge-${{ matrix.arch }}-apk
+          path: out/${{ matrix.arch }}/
+          if-no-files-found: error
