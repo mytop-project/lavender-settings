@@ -82,7 +82,7 @@ jobs:
           guard_rev=27b0977c1da0f582a473095e553b3a13bdf090b8
           curl -fsSL --retry 3 -o check.sh "https://raw.githubusercontent.com/mytop-project/carabiner/$guard_rev/packaging/check-kde-name-overlap.sh"
           mkdir -p stock
-          dnf -y download --arch x86_64,noarch --destdir stock 'plasma-systemsettings-6.8.4'
+          dnf -y download --arch x86_64 --arch noarch --destdir stock 'plasma-systemsettings-6.8.4'
           bash check.sh "$PWD/out" "$PWD/stock"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
