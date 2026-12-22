@@ -11,6 +11,7 @@
 #include "ModuleView.h"
 #include "SidebarMode.h"
 #include "kcmmetadatahelpers.h"
+#include "lavenderpages.h"
 
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -40,7 +41,7 @@
 SettingsBase::SettingsBase(SidebarMode::ApplicationMode mode, const QString &startupModule, const QStringList &startupModuleArgs, QWidget *parent)
     : KMainWindow(parent)
     , m_mode(mode)
-    , m_startupModule(startupModule)
+    , m_startupModule(lavenderPageFor(startupModule))
     , m_startupModuleArgs(startupModuleArgs)
     , m_actionCollection(new KActionCollection(this))
     , m_helpMenu(new KHelpMenu(this))
@@ -98,7 +99,7 @@ void SettingsBase::initApplication()
 {
     // Prepare the menu of all modules
     auto source = m_mode == SidebarMode::InfoCenter ? MetaDataSource::KInfoCenter : MetaDataSource::SystemSettings;
-    pluginModules = findKCMsMetaData(source) << findExternalKCMModules(source);
+    pluginModules = withLavenderPages(findKCMsMetaData(source) << findExternalKCMModules(source));
 
     // The category files belong to the stock System Settings package, which installs them under
     // systemsettings/categories. Lavender Settings has its own application name, so its own
@@ -274,8 +275,8 @@ bool SettingsBase::queryClose()
 
 void SettingsBase::setStartupModule(const QString &startupModule)
 {
-    m_startupModule = startupModule;
-    view->setStartupModule(startupModule);
+    m_startupModule = lavenderPageFor(startupModule);
+    view->setStartupModule(m_startupModule);
 }
 
 void SettingsBase::setStartupModuleArgs(const QStringList &startupModuleArgs)

@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [develop]
-    paths: ['.github/workflows/fedora-settings.yml']
 permissions:
   contents: read
 jobs:
@@ -48,6 +47,8 @@ jobs:
           rpm -q onii-lavender-settings --qf '[%{FILENAMES}\n]' | sort -u > lavender-files
           comm -12 stock-files lavender-files | while read -r f; do if test ! -d "$f"; then echo "Conflicting file: $f" >&2; exit 1; fi; done
           test -x /usr/bin/lavender-settings
+          # Lavender's own pages go in a private plugin directory that stock System Settings never searches.
+          test -d /usr/lib64/lavender-settings/plugins/plasma/kcms/systemsettings
           test -x /usr/bin/lavender-settings-launch
           grep -Fx 'Exec=lavender-settings-launch %U' /usr/share/applications/com.oniimediaworks.lavendersettings.desktop
           export XDG_RUNTIME_DIR="$(mktemp -d)"
@@ -73,6 +74,16 @@ jobs:
             grep -F org.kde.systemsettings settings-bus
             grep -Ei "(oniimediaworks.*lavender|lavender-settings)" settings-bus
           '
+      - name: No name shared with KDE's packages (tracker #1013)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf -y install binutils cpio
+          guard_rev=27b0977c1da0f582a473095e553b3a13bdf090b8
+          curl -fsSL --retry 3 -o check.sh "https://raw.githubusercontent.com/mytop-project/carabiner/$guard_rev/packaging/check-kde-name-overlap.sh"
+          mkdir -p stock
+          dnf -y download --destdir stock 'plasma-systemsettings-6.8.4'
+          bash check.sh out stock
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: onii-lavender-settings-fedora-45-x86_64

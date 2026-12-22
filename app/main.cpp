@@ -21,6 +21,7 @@
 
 #include "SettingsBase.h"
 #include "kcmmetadatahelpers.h"
+#include "lavenderpages.h"
 
 int main(int argc, char *argv[])
 {
@@ -43,6 +44,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(binaryName);
 
     QApplication application(argc, argv);
+    addLavenderPluginDirectory();
     // The ki18n application domain must be set before we make any i18n() calls.
     KLocalizedString::setApplicationDomain(QByteArrayLiteral("systemsettings"));
 
@@ -79,7 +81,7 @@ int main(int argc, char *argv[])
         std::cout << i18n("The following modules are available:").toLocal8Bit().data() << std::endl;
 
         auto source = mode == SidebarMode::InfoCenter ? MetaDataSource::KInfoCenter : MetaDataSource::SystemSettings;
-        const auto modules = findKCMsMetaData(source) << findExternalKCMModules(source);
+        const auto modules = withLavenderPages(findKCMsMetaData(source) << findExternalKCMModules(source));
 
         int maxLen = 0;
 

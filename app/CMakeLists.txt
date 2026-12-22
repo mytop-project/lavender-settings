@@ -13,6 +13,7 @@ target_sources(systemsettings PRIVATE
     ExternalAppModule.cpp
     ExternalAppModule.h
     kcmmetadatahelpers.h
+    lavenderpages.h
     MenuItem.cpp
     MenuItem.h
     MenuModel.cpp
@@ -36,6 +37,10 @@ ecm_target_qml_sources(systemsettings SOURCES
 )
 
 target_compile_definitions(systemsettings PRIVATE -DPROJECT_VERSION="${PROJECT_VERSION}")
+# Lavender's own pages are installed here, not in Qt's plugin path, so only Lavender Settings lists them.
+set(LAVENDER_SETTINGS_PLUGIN_DIR "${KDE_INSTALL_FULL_LIBDIR}/lavender-settings/plugins")
+target_compile_definitions(systemsettings PRIVATE LAVENDER_SETTINGS_PLUGIN_DIR="${LAVENDER_SETTINGS_PLUGIN_DIR}")
+install(DIRECTORY DESTINATION "${LAVENDER_SETTINGS_PLUGIN_DIR}/plasma/kcms/systemsettings")
 
 target_link_libraries(systemsettings PRIVATE
     systemsettings_debug

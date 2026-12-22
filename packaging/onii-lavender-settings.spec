@@ -44,8 +44,10 @@ Requires:       (qt6-qtdeclarative >= 6.12 with qt6-qtdeclarative < 6.13)
 %description
 A separately installable KDE System Settings downstream for Lavender.
 Adds the Lavender application alongside the stock application and reuses
-its matching KDE categories and translations. This initial package does
-not include compositor display or environment-management modules.
+its matching KDE categories and translations. Lavender's own pages (the
+compositor-backed ones ported from KDE) install into a private plugin
+directory that only Lavender Settings searches; when one is present, the
+stock page it replaces is left out of Lavender Settings' sidebar.
 
 %prep
 %autosetup -n lavender-settings-%{version}
@@ -65,3 +67,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.la
 %{_bindir}/lavender-settings-launch
 %{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
 %{_datadir}/qlogging-categories6/lavender-settings.categories
+%dir %{_libdir}/lavender-settings
+%dir %{_libdir}/lavender-settings/plugins
+%dir %{_libdir}/lavender-settings/plugins/plasma
+%dir %{_libdir}/lavender-settings/plugins/plasma/kcms
+%dir %{_libdir}/lavender-settings/plugins/plasma/kcms/systemsettings
