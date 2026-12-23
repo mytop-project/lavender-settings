@@ -22,7 +22,9 @@ import QtQuick
 import com.oniimediaworks.rainbow.devices as Devices
 Item { Component.onCompleted: { console.log("kinds:", Devices.Kinds.label("phone")); Qt.quit() } }
 QML
-apk add --no-cache qt6-qtdeclarative >/dev/null
-QT_QPA_PLATFORM=offscreen timeout 30 /usr/lib/qt6/bin/qml /tmp/load.qml 2>&1 | tee /tmp/qml.log || true
+apk add --no-cache qt6-qtdeclarative-dev >/dev/null
+qml=$(command -v qml6 || command -v qml || find /usr/lib/qt6 -name qml -type f | head -1)
+test -n "$qml" || { echo "no qml runtime found" >&2; exit 1; }
+QT_QPA_PLATFORM=offscreen timeout 30 "$qml" /tmp/load.qml 2>&1 | tee /tmp/qml.log || true
 grep -q 'kinds:' /tmp/qml.log || { echo "the QML module did not load" >&2; exit 1; }
 echo "installed beside stock plasma-mobile and plasma-settings"
