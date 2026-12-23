@@ -11,7 +11,7 @@ ecm_target_qml_sources(rainbowdevices SOURCES lib/qml/Kinds.qml lib/qml/Fingerpr
 target_link_libraries(rainbowdevices PRIVATE Qt6::DBus Qt6::Qml Qt6::Quick KF6::I18n)
 ecm_finalize_qml_module(rainbowdevices DESTINATION ${KDE_INSTALL_QMLDIR})
 
-kcmutils_add_qml_kcm(kcm_rainbow_devices SOURCES kcm/devices_kcm.cpp INSTALL_NAMESPACE "plasma/kcms/systemsettings")
+kcmutils_add_qml_kcm(kcm_rainbow_devices SOURCES devices_kcm.cpp INSTALL_NAMESPACE "plasma/kcms/systemsettings")
 target_link_libraries(kcm_rainbow_devices PRIVATE KF6::KCMUtilsQuick KF6::CoreAddons KF6::I18n)
 
 install(FILES dbus/com.oniimediaworks.rainbow.Devices1.xml DESTINATION ${KDE_INSTALL_DATADIR}/onii-rainbow/devices)
