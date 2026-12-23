@@ -16,11 +16,12 @@ for f in usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_rainbow_devices.so \
     test -e "/$f" || { echo "missing /$f" >&2; exit 1; }
 done
 find /usr/lib/qt6/qml/com/oniimediaworks/rainbow/devices -name qmldir | grep -q . || { echo "QML module not installed" >&2; exit 1; }
-# The page loads in a QML engine with the stock modules it imports (no window system needed).
+# The shared module loads in a bare QML engine (no window system; i18n comes from the real hosts, so only
+# functions without translated text are called here).
 cat > /tmp/load.qml <<'QML'
 import QtQuick
 import com.oniimediaworks.rainbow.devices as Devices
-Item { Component.onCompleted: { console.log("kinds:", Devices.Kinds.label("phone")); Qt.quit() } }
+Item { Component.onCompleted: { console.log("kinds:", Devices.Kinds.groupCode("482913"), Devices.Kinds.icon("phone")); Qt.quit() } }
 QML
 apk add --no-cache qt6-qtdeclarative-dev >/dev/null
 qml=$(command -v qml6 || command -v qml || find /usr/lib/qt6 -name qml -type f | head -1)
