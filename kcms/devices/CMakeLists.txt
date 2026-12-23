@@ -6,6 +6,8 @@ include(ECMQmlModule)
 
 ecm_add_qml_module(rainbowdevices URI com.oniimediaworks.rainbow.devices GENERATE_PLUGIN_SOURCE)
 target_sources(rainbowdevices PRIVATE lib/devicesclient.cpp lib/devicesclient.h)
+# The generated QML type registrations include the header by its bare name.
+target_include_directories(rainbowdevices PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/lib)
 set_source_files_properties(lib/qml/Kinds.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 ecm_target_qml_sources(rainbowdevices SOURCES lib/qml/Kinds.qml lib/qml/Fingerprint.qml lib/qml/DeviceRow.qml lib/qml/TileSheet.qml)
 target_link_libraries(rainbowdevices PRIVATE Qt6::DBus Qt6::Qml Qt6::Quick KF6::I18n)
