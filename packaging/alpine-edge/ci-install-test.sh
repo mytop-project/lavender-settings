@@ -5,7 +5,10 @@ set -eu
 arch=$(apk --print-arch); dir=/w/out/$arch
 cp "$dir"/*.rsa.pub /etc/apk/keys/
 apk add --no-cache plasma-mobile plasma-settings kirigami kcmutils >/dev/null
-apk add --no-cache --force-broken-world "$dir"/onii-rainbow-devices-[0-9]*.apk || apk add --no-cache --no-deps "$dir"/onii-rainbow-devices-[0-9]*.apk
+# A virtual package stands in for the agent here; the real one is tested in droidtop-agent's CI.
+apk add --no-cache -t onii-rainbow-agent dbus >/dev/null
+echo "onii-rainbow-agent: a stand-in virtual package in this container, not the real agent"
+apk add --no-cache "$dir"/onii-rainbow-devices-[0-9]*.apk
 apk info -L onii-rainbow-devices
 for f in usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_rainbow_devices.so \
          usr/share/plasma/quicksettings/com.oniimediaworks.lilac.quicksetting.devices/metadata.json \
