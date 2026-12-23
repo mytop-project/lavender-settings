@@ -72,26 +72,21 @@ QVariantMap DevicesClient::device(const QString &id) const
     return {};
 }
 
-QVariant DevicesClient::plain(const QVariant &value)
+namespace
 {
-    if (value.canConvert<QDBusVariant>() && value.userType() == qMetaTypeId<QDBusVariant>()) {
-        return plain(value.value<QDBusVariant>().variant());
-    }
-    if (value.userType() != qMetaTypeId<QDBusArgument>()) {
-        return value;
-    }
-    const auto arg = value.value<QDBusArgument>();
+// Reads the value at the argument's current position, whatever its D-Bus type, into plain QVariant containers.
+QVariant readValue(const QDBusArgument &arg)
+{
     switch (arg.currentType()) {
     case QDBusArgument::MapType: {
         QVariantMap map;
         arg.beginMap();
         while (!arg.atEnd()) {
-            QString key;
-            QVariant v;
             arg.beginMapEntry();
-            arg >> key >> v;
+            QString key;
+            arg >> key;
+            map.insert(key, readValue(arg));
             arg.endMapEntry();
-            map.insert(key, plain(v));
         }
         arg.endMap();
         return map;
@@ -100,9 +95,7 @@ QVariant DevicesClient::plain(const QVariant &value)
         QVariantList list;
         arg.beginArray();
         while (!arg.atEnd()) {
-            QVariant v;
-            arg >> v;
-            list << plain(v);
+            list << readValue(arg);
         }
         arg.endArray();
         return list;
@@ -110,11 +103,39 @@ QVariant DevicesClient::plain(const QVariant &value)
     case QDBusArgument::VariantType: {
         QDBusVariant v;
         arg >> v;
-        return plain(v.variant());
+        return DevicesClient::plain(v.variant());
     }
     default:
-        return arg.asVariant();
+        return DevicesClient::plain(arg.asVariant());
     }
+}
+}
+
+QVariant DevicesClient::plain(const QVariant &value)
+{
+    if (value.userType() == qMetaTypeId<QDBusVariant>()) {
+        return plain(value.value<QDBusVariant>().variant());
+    }
+    if (value.userType() == qMetaTypeId<QDBusArgument>()) {
+        return readValue(value.value<QDBusArgument>());
+    }
+    if (value.userType() == QMetaType::QVariantMap) {
+        QVariantMap out;
+        const QVariantMap in = value.toMap();
+        for (auto it = in.constBegin(); it != in.constEnd(); ++it) {
+            out.insert(it.key(), plain(it.value()));
+        }
+        return out;
+    }
+    if (value.userType() == QMetaType::QVariantList) {
+        QVariantList out;
+        const QVariantList in = value.toList();
+        for (const QVariant &v : in) {
+            out << plain(v);
+        }
+        return out;
+    }
+    return value;
 }
 
 void DevicesClient::readAll()
