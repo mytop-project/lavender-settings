@@ -91,6 +91,7 @@ ecm_qt_declare_logging_category(systemsettings_debug
 # This downstream package only adds the Lavender application. Stock
 # System Settings supplies KDE's category metadata and translations.
 add_subdirectory(app)
+add_subdirectory(kcms/about)
 if(LAVENDER_SETTINGS_DEVICES)
     add_subdirectory(kcms/devices)
     add_subdirectory(quicksettings/devices)

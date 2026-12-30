@@ -62,6 +62,10 @@ jobs:
             cat lavender-menu
             test "$(grep -c "^PAGE " lavender-menu)" -ge 10
             grep -q "^PAGE .* kcm_colors$" lavender-menu
+            test "$(grep -c "^PAGE .* kcm_lavender_about$" lavender-menu)" = 1
+            ! grep -q "^PAGE .* kcm_about-distro$" lavender-menu
+            grep -q "^kcm_lavender_about " lavender-modules
+            ! grep -q "^kcm_lavender_about " stock-modules
             grep -Eq "kcm_[a-z]" lavender-modules
             grep -Eq "kcm_[a-z]" stock-modules
             systemsettings >stock-log 2>&1 & stock=$!

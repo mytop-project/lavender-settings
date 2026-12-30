@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The page's system data is plain Qt Core; KCMUtils is only its current Settings host.
+set(KDE_INSTALL_PLUGINDIR "${KDE_INSTALL_FULL_LIBDIR}/lavender-settings/plugins")
+kcmutils_add_qml_kcm(kcm_lavender_about SOURCES about_kcm.cpp systemdetails.cpp systemdetails.h INSTALL_NAMESPACE "plasma/kcms/systemsettings" DISABLE_DESKTOP_FILE_GENERATION)
+target_link_libraries(kcm_lavender_about PRIVATE Qt6::Core Qt6::Gui KF6::CoreAddons KF6::KCMUtilsQuick)
+target_compile_definitions(kcm_lavender_about PRIVATE LAVENDER_SETTINGS_VERSION="${PROJECT_VERSION}")
+
+if(BUILD_TESTING)
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test)
+    add_executable(lavenderabouttest tests/systemdetailstest.cpp systemdetails.cpp)
+    target_include_directories(lavenderabouttest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(lavenderabouttest PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME lavenderabouttest COMMAND lavenderabouttest)
+    add_executable(lavenderaboutuitest tests/aboutuitest.cpp)
+    target_link_libraries(lavenderaboutuitest PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test KF6::CoreAddons KF6::KCMUtilsQuick)
+    target_compile_definitions(lavenderaboutuitest PRIVATE ABOUT_PLUGIN_PATH="$<TARGET_FILE:kcm_lavender_about>")
+    add_dependencies(lavenderaboutuitest kcm_lavender_about)
+    add_test(NAME lavenderaboutuitest COMMAND lavenderaboutuitest)
+    set_tests_properties(lavenderaboutuitest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+endif()

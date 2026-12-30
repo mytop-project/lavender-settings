@@ -277,7 +277,7 @@ void SidebarMode::showActionMenu(const QPoint &position)
                                  QStringLiteral("help_report_bug"),
                                  QStringLiteral("help_contents"),
                                  QStringLiteral("help_about_app"),
-                                 QStringLiteral("help_about_kde")};
+                                 QStringLiteral("help_about_system")};
 
     for (const QString &actionName : actionList) {
         QAction *action = d->collection->action(actionName);

@@ -31,6 +31,7 @@ struct LavenderPage {
 // One row per ported page, in the order of settings-pages-port.md section 2.
 inline constexpr LavenderPage lavenderPages[] = {
     {"kcm_kscreen", "kcm_lavender_display"},
+    {"kcm_about-distro", "kcm_lavender_about"},
 };
 
 inline void addLavenderPluginDirectory()

@@ -53,12 +53,15 @@ stock page it replaces is left out of Lavender Settings' sidebar.
 %autosetup -n lavender-settings-%{version}
 
 %build
-%cmake -G Ninja -DBUILD_TESTING=OFF -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
+%cmake -G Ninja -DBUILD_TESTING=ON -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
 %cmake_build
 
 %install
 %cmake_install
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
+
+%check
+ctest --test-dir %{_vpath_builddir} --output-on-failure -R '^lavenderabout(test|uitest)$'
 
 %files
 %license LICENSES/*
@@ -72,3 +75,4 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.la
 %dir %{_libdir}/lavender-settings/plugins/plasma
 %dir %{_libdir}/lavender-settings/plugins/plasma/kcms
 %dir %{_libdir}/lavender-settings/plugins/plasma/kcms/systemsettings
+%{_libdir}/lavender-settings/plugins/plasma/kcms/systemsettings/kcm_lavender_about.so

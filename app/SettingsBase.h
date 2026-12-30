@@ -14,13 +14,13 @@
 #include <QMap>
 #include <QStackedWidget>
 
-#include <KAboutApplicationDialog>
 #include <KActionMenu>
 #include <KConfigDialog>
 #include <KLineEdit>
 #include <KMainWindow>
 
 class QScreen;
+class QDialog;
 class KHelpMenu;
 
 class SettingsBase : public KMainWindow
@@ -82,7 +82,7 @@ private:
     QStringList categories;
     QList<KPluginMetaData> pluginModules;
     // The about dialog
-    KAboutApplicationDialog *aboutDialog = nullptr;
+    QDialog *aboutDialog = nullptr;
     SidebarMode::ApplicationMode m_mode = SidebarMode::SystemSettings;
     QString m_startupModule;
     QStringList m_startupModuleArgs;

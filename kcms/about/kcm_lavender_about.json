@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Name": "About this System",
+        "Description": "Operating system, software and hardware information",
+        "FormFactors": ["handset", "tablet", "desktop"],
+        "Icon": "help-about"
+    },
+    "X-KDE-Keywords": "about,info,information,system,kernel,qt,version,memory,processor,hardware",
+    "X-KDE-System-Settings-Parent-Category": "system-administration",
+    "X-KDE-Weight": 0
+}

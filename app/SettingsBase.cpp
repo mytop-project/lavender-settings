@@ -13,7 +13,13 @@
 #include "kcmmetadatahelpers.h"
 #include "lavenderpages.h"
 
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFileInfo>
+#include <QLabel>
+#include <QTabWidget>
+#include <QTextBrowser>
+#include <QVBoxLayout>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QLoggingCategory>
@@ -197,8 +203,16 @@ void SettingsBase::initToolBar()
 
     m_actionCollection->addAction(QStringLiteral("help_report_bug"), m_helpMenu->action(KHelpMenu::menuReportBug));
     m_actionCollection->addAction(QStringLiteral("help_contents"), m_helpMenu->action(KHelpMenu::menuHelpContents));
-    m_actionCollection->addAction(QStringLiteral("help_about_app"), m_helpMenu->action(KHelpMenu::menuAboutApp));
-    m_actionCollection->addAction(QStringLiteral("help_about_kde"), m_helpMenu->action(KHelpMenu::menuAboutKDE));
+    auto aboutApp = m_actionCollection->addAction(QStringLiteral("help_about_app"), this, &SettingsBase::about);
+    aboutApp->setText(i18n("About Lavender Settings"));
+    aboutApp->setIcon(QIcon::fromTheme(QStringLiteral("help-about")));
+    auto aboutSystem = m_actionCollection->addAction(QStringLiteral("help_about_system"), this, [this] {
+        setStartupModule(QStringLiteral("kcm_about-distro"));
+        setStartupModuleArgs({});
+        reloadStartupModule();
+    });
+    aboutSystem->setText(i18n("About this System"));
+    aboutSystem->setIcon(QIcon::fromTheme(QStringLiteral("computer")));
 }
 
 void SettingsBase::initMenuList(MenuItem *parent)
@@ -294,9 +308,44 @@ void SettingsBase::reloadStartupModule()
 void SettingsBase::about()
 {
     delete aboutDialog;
-    aboutDialog = nullptr;
-
-    aboutDialog = new KAboutApplicationDialog(KAboutData::applicationData(), nullptr);
+    const KAboutData data = KAboutData::applicationData();
+    aboutDialog = new QDialog(this);
+    aboutDialog->setWindowTitle(i18n("About Lavender Settings"));
+    auto layout = new QVBoxLayout(aboutDialog);
+    auto title = new QLabel(data.displayName() + QStringLiteral(" ") + data.version(), aboutDialog);
+    QFont titleFont = title->font();
+    titleFont.setBold(true);
+    title->setFont(titleFont);
+    title->setTextFormat(Qt::PlainText);
+    layout->addWidget(title);
+    auto description = new QLabel(data.shortDescription(), aboutDialog);
+    description->setWordWrap(true);
+    description->setTextFormat(Qt::PlainText);
+    layout->addWidget(description);
+    auto tabs = new QTabWidget(aboutDialog);
+    auto credits = new QTextBrowser(tabs);
+    QStringList creditsText{data.copyrightStatement(),
+        i18n("Lavender Settings is based on KDE System Settings. Upstream authors and contributors retain their credit.")};
+    for (const auto &author : data.authors()) {
+        creditsText.append(author.name() + QStringLiteral(" — ") + author.task() + QStringLiteral("\n") + author.emailAddress());
+    }
+    for (const auto &credit : data.credits()) {
+        creditsText.append(credit.name() + QStringLiteral(" — ") + credit.task());
+    }
+    credits->setPlainText(creditsText.join(QStringLiteral("\n\n")));
+    tabs->addTab(credits, i18n("Credits"));
+    auto license = new QTextBrowser(tabs);
+    QStringList licenseText;
+    for (const auto &entry : data.licenses()) {
+        licenseText.append(entry.text());
+    }
+    license->setPlainText(licenseText.join(QStringLiteral("\n\n")));
+    tabs->addTab(license, i18n("License"));
+    layout->addWidget(tabs);
+    auto buttons = new QDialogButtonBox(QDialogButtonBox::Close, aboutDialog);
+    connect(buttons, &QDialogButtonBox::rejected, aboutDialog, &QDialog::close);
+    layout->addWidget(buttons);
+    aboutDialog->resize(sizeHint().boundedTo(QSize(640, 470)));
     aboutDialog->show();
 }
 
