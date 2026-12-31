@@ -4,7 +4,7 @@ name: Devices page (Alpine edge)
 on:
   push:
     branches: [develop, unstable]
-    paths: ["kcms/devices/**", "quicksettings/devices/**", "packaging/alpine-edge/**", ".github/workflows/devices-alpine-edge.yml", "CMakeLists.txt"]
+    paths: ["kcms/devices/**", "quicksettings/devices/**", "packaging/alpine-edge/**", "packaging/rainbow-ui.ref", ".github/workflows/devices-alpine-edge.yml", "CMakeLists.txt"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
         run: docker run --rm -v "$PWD:/w" -w /w -e PKGREL=${{ github.run_number }} alpine:edge sh /w/packaging/alpine-edge/ci-build.sh
       - name: Build rainbow-ui (mytop-ui's Qt side) at the pinned tag
         run: |
-          ref=$(cat packaging/alpine-edge/rainbow-ui.ref)
+          ref=$(tr -d "[:space:]" < packaging/rainbow-ui.ref)
           git clone -q --depth 1 --branch "$ref" https://github.com/mytop-project/mytop-ui.git /tmp/mytop-ui
           docker run --rm -v /tmp/mytop-ui:/w -w /w alpine:edge sh /w/qt/packaging/alpine-edge/ci-build.sh
           mkdir -p deps && sudo cp -r /tmp/mytop-ui/out/${{ matrix.arch }} deps/

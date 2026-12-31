@@ -8,7 +8,7 @@ apk add --no-cache plasma-mobile plasma-settings kirigami kcmutils >/dev/null
 # A virtual package stands in for the agent here; the real one is tested in droidtop-agent's CI.
 apk add --no-cache -t onii-rainbow-agent dbus >/dev/null
 echo "onii-rainbow-agent: a stand-in virtual package in this container, not the real agent"
-# rainbow-ui (mytop-ui's Qt side) at the tag in rainbow-ui.ref, built by this workflow from mytop-ui's own APKBUILD.
+# rainbow-ui (mytop-ui's Qt side) at the tag in packaging/rainbow-ui.ref, built by this workflow from mytop-ui's own APKBUILD.
 cp /w/deps/"$arch"/*.rsa.pub /etc/apk/keys/
 apk add --no-cache /w/deps/"$arch"/rainbow-ui-[0-9]*.apk
 apk add --no-cache "$dir"/onii-rainbow-devices-[0-9]*.apk

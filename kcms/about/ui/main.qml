@@ -5,13 +5,15 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kcmutils as KCM
+import com.oniimediaworks.rainbow.ui as RUi
 
-// Only the host page type is KDE. The view and the data it consumes are Qt.
+// Only the host page type is KDE. The view and the data it consumes are Qt; spacing comes from mytop-ui's shared
+// tokens (RUi.Tokens, tracker #1034).
 KCM.SimpleKCM {
     id: root
     ColumnLayout {
         width: parent.width
-        spacing: 12
+        spacing: RUi.Tokens.spaceMd
         QQC2.Label {
             Layout.fillWidth: true
             text: qsTr("About this System")
@@ -35,7 +37,7 @@ KCM.SimpleKCM {
         }
         QQC2.Label {
             Layout.fillWidth: true
-            Layout.topMargin: 8
+            Layout.topMargin: RUi.Tokens.spaceSm
             text: qsTr("Hardware")
             font.bold: true
         }

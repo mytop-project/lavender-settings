@@ -20,6 +20,19 @@ jobs:
         run: |
           set -euo pipefail
           spec=packaging/onii-lavender-settings.spec
+          # mytop-ui's Qt side (tracker #1034) is not in Fedora: build its RPM at the tag in packaging/rainbow-ui.ref
+          # and install it first, so the BuildRequires and the About page's UI test find it.
+          ui_ref="$(tr -d '[:space:]' < packaging/rainbow-ui.ref)"
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ui_ref" https://github.com/mytop-project/mytop-ui "$RUNNER_TEMP/mytop-ui"
+          ui_spec="$RUNNER_TEMP/mytop-ui/qt/packaging/rainbow-ui.spec"
+          ui_version="$(sed -n 's/^lib\.version=//p' "$RUNNER_TEMP/mytop-ui/gradle.properties")"
+          mapfile -t ui_deps < <(sed -n 's/^BuildRequires:[[:space:]]*//p' "$ui_spec")
+          dnf -y install "${ui_deps[@]}" 'qt6-qtbase-devel-6.12.*' 'qt6-qtdeclarative-devel-6.12.*'
+          ui_top="$RUNNER_TEMP/rainbow-ui-rpmbuild"
+          mkdir -p "$ui_top/SOURCES"
+          git -C "$RUNNER_TEMP/mytop-ui" archive --prefix="mytop-ui-$ui_version/" -o "$ui_top/SOURCES/mytop-ui-$ui_version.tar.gz" HEAD LICENSE gradle.properties qt
+          rpmbuild -bb --define "_smp_ncpus_max 3" --define "_topdir $ui_top" "$ui_spec"
+          dnf -y install "$ui_top"/RPMS/*/rainbow-ui-[0-9]*.rpm
           mapfile -t build_requires < <(sed -n 's/^BuildRequires:[[:space:]]*//p' "$spec")
           dnf -y install "${build_requires[@]}" 'qt6-qtbase-devel-6.12.*' 'qt6-qtdeclarative-devel-6.12.*'
           top="$RUNNER_TEMP/lavender-settings-rpmbuild"

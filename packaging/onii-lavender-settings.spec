@@ -37,10 +37,14 @@ BuildRequires:  cmake(KF6JobWidgets)
 BuildRequires:  cmake(KF6Runner)
 BuildRequires:  cmake(KF6ColorScheme)
 BuildRequires:  cmake(PlasmaActivities)
+# The About page's UI test in %check loads mytop-ui's QML module (tracker #1034).
+BuildRequires:  rainbow-ui >= 0.7.3
 
 Requires:       plasma-systemsettings = %{version}
 Requires:       (qt6-qtbase >= 6.12 with qt6-qtbase < 6.13)
 Requires:       (qt6-qtdeclarative >= 6.12 with qt6-qtdeclarative < 6.13)
+# mytop-ui's Qt side: shared tokens and components (tracker #1034). Any 0.x minor from 0.7 keeps this API.
+Requires:       (rainbow-ui >= 0.7.3 with rainbow-ui < 0.8)
 
 %description
 A separately installable KDE System Settings downstream for Lavender.
