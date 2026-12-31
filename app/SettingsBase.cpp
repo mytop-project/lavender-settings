@@ -429,9 +429,10 @@ void SettingsBase::loadCurrentView()
             if (row >= 0) {
                 view->loadModule(model->index(row, 0));
             }
-            QTimer::singleShot(1000, this, [this] {
+            QTimer::singleShot(1000, this, [this, row] {
+                // Without a result the start page stays open; only a page opened from the results counts.
                 const QString opened = view->moduleView()->activeModuleMetadata().pluginId();
-                if (!opened.isEmpty()) {
+                if (row >= 0 && !opened.isEmpty()) {
                     std::printf("OPENED %s|%d\n", opened.toLocal8Bit().constData(), view->activeSearchRow());
                 }
                 std::fflush(stdout);
