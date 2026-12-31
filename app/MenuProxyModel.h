@@ -135,7 +135,7 @@ public:
      * an enabled row, and with a search a page rather than a category. @p row -1 starts before the first
      * row. Returns -1 when there is none; with @p wrap the search continues at the other end.
      */
-    Q_INVOKABLE int nextSelectableRow(int row, int step, bool wrap = false) const;
+    Q_INVOKABLE int nextSelectableRow(int row, int step, bool wrap) const;
 
     /**
      * Folds text for searching: compatibility decomposition, case folding, and accents dropped from

@@ -47,7 +47,7 @@ Kirigami.ScrollablePage {
                     return;
                 }
                 // With a search, go to the first page found; categories are only headings there.
-                const row = systemsettings.searchModel.nextSelectableRow(-1, 1);
+                const row = systemsettings.searchModel.nextSelectableRow(-1, 1, false);
                 if (row < 0) {
                     event.accepted = true; // Nothing found: stay in the search field
                     return;
@@ -78,7 +78,7 @@ Kirigami.ScrollablePage {
                     if (!mainColumn.searchMode) {
                         return;
                     }
-                    const row = systemsettings.searchModel.nextSelectableRow(-1, 1);
+                    const row = systemsettings.searchModel.nextSelectableRow(-1, 1, false);
                     if (row >= 0) {
                         categoryView.currentIndex = row;
                         systemsettings.loadModule(systemsettings.searchModel.index(row, 0));
@@ -163,7 +163,7 @@ Kirigami.ScrollablePage {
         Keys.onUpPressed: event => {
             if (mainColumn.searchMode) {
                 // Skip category headings; above the first page found is the search field.
-                const row = systemsettings.searchModel.nextSelectableRow(categoryView.currentIndex, -1);
+                const row = systemsettings.searchModel.nextSelectableRow(categoryView.currentIndex, -1, false);
                 if (row >= 0) {
                     categoryView.currentIndex = row;
                     event.accepted = true;
@@ -183,7 +183,7 @@ Kirigami.ScrollablePage {
                 event.accepted = false; // The list moves on its own
                 return;
             }
-            const row = systemsettings.searchModel.nextSelectableRow(categoryView.currentIndex, 1, categoryView.keyNavigationWraps);
+            const row = systemsettings.searchModel.nextSelectableRow(categoryView.currentIndex, 1, true);
             if (row >= 0) {
                 categoryView.currentIndex = row;
             }

@@ -322,6 +322,8 @@ private Q_SLOTS:
         QCOMPARE(currentText(), QStringLiteral("Farben"));
         key(Qt::Key_Down);
         QCOMPARE(currentText(), QStringLiteral("Anzeige & Monitor"));
+        QCOMPARE(m_sidebar.search->nextSelectableRow(5, 1, true), 1);
+        QCOMPARE(m_sidebar.search->nextSelectableRow(5, 1, false), -1);
         key(Qt::Key_Down); // wraps to the first page, not the first heading
         QCOMPARE(currentText(), QStringLiteral("WLAN"));
         key(Qt::Key_Up); // above the first page is the search field

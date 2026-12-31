@@ -425,7 +425,7 @@ void SettingsBase::loadCurrentView()
                 std::printf("RESULT %s|%s\n", item->metaData().pluginId().toLocal8Bit().constData(), item->name().toLocal8Bit().constData());
             }
             std::fflush(stdout);
-            const int row = model->nextSelectableRow(-1, 1);
+            const int row = model->nextSelectableRow(-1, 1, false);
             if (row >= 0) {
                 view->loadModule(model->index(row, 0));
             }
