@@ -146,7 +146,9 @@ class CategoriesPageTest : public QObject
         m_field->forceActiveFocus();
         QTRY_VERIFY(m_field->hasActiveFocus());
         m_field->setProperty("text", QString());
-        QTest::keyClicks(m_window, text);
+        for (const QChar c : text) { // QTest::keyClicks() takes only a QWidget
+            QTest::keyClick(m_window, c.toLatin1());
+        }
         QCOMPARE(m_field->property("text").toString(), text);
     }
 
