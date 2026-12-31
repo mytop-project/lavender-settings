@@ -8,6 +8,8 @@
 
 #include "SettingsBase.h"
 #include <QApplication>
+#include "MenuModel.h"
+#include "MenuProxyModel.h"
 #include "ModuleView.h"
 #include "SidebarMode.h"
 #include "kcmmetadatahelpers.h"
@@ -405,6 +407,38 @@ void SettingsBase::loadCurrentView()
     });
 
     show();
+
+    if (const QString text = qEnvironmentVariable("LAVENDER_SETTINGS_SEARCH"); !text.isEmpty()) {
+        // For the CI check of the installed application: search the sidebar with the installed pages'
+        // own metadata, print the pages found (id and name in the session's language), open the first
+        // one as Enter in the search field does, and quit.
+        QTimer::singleShot(0, this, [this, text] {
+            auto model = qobject_cast<MenuProxyModel *>(view->searchModel());
+            model->setFilterRegularExpression(text);
+            std::printf("RESULTS %d\n", model->pageCount());
+            for (int i = 0; i < model->rowCount(); ++i) {
+                const QModelIndex index = model->index(i, 0);
+                if (index.data(MenuModel::IsCategoryRole).toBool()) {
+                    continue;
+                }
+                auto item = index.data(MenuModel::MenuItemRole).value<MenuItem *>();
+                std::printf("RESULT %s|%s\n", item->metaData().pluginId().toLocal8Bit().constData(), item->name().toLocal8Bit().constData());
+            }
+            std::fflush(stdout);
+            const int row = model->nextSelectableRow(-1, 1);
+            if (row >= 0) {
+                view->loadModule(model->index(row, 0));
+            }
+            QTimer::singleShot(1000, this, [this] {
+                const QString opened = view->moduleView()->activeModuleMetadata().pluginId();
+                if (!opened.isEmpty()) {
+                    std::printf("OPENED %s|%d\n", opened.toLocal8Bit().constData(), view->activeSearchRow());
+                }
+                std::fflush(stdout);
+                QCoreApplication::quit();
+            });
+        });
+    }
 
     if (const QString name = qEnvironmentVariable("LAVENDER_SETTINGS_TRIGGER_ACTION"); !name.isEmpty()) {
         // For the CI check of the installed application: print the menu's actions (name, text,

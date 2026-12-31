@@ -86,10 +86,10 @@ QStringList MenuItem::keywords(bool doesRemoveDuplicates) const
     QStringList listOfKeywords;
     const QJsonObject rawData = d->metaData.rawData();
     // Add English keywords so users in other languages won't have to switch IME when searching.
-    if (!QLocale().name().startsWith(QLatin1String("en_"))) {
-        listOfKeywords << rawData[QStringLiteral("KPlugin")][QStringLiteral("Name")].toString();
-        listOfKeywords << d->metaData.value(QStringLiteral("X-KDE-Keywords"), QString()).split(QLatin1String(","));
-    }
+    // Always, not only outside en_* locales: the translation in use follows the UI languages, which
+    // can differ from the locale (LANGUAGE=de with LANG=en_US). Duplicates are removed below.
+    listOfKeywords << rawData[QStringLiteral("KPlugin")][QStringLiteral("Name")].toString();
+    listOfKeywords << d->metaData.value(QStringLiteral("X-KDE-Keywords"), QString()).split(QLatin1String(","));
     listOfKeywords << KJsonUtils::readTranslatedString(rawData, QStringLiteral("X-KDE-Keywords")).split(QStringLiteral(","));
     listOfKeywords << d->name;
     for (MenuItem *child : std::as_const(d->children)) {

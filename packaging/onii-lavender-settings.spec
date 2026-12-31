@@ -62,7 +62,7 @@ stock page it replaces is left out of Lavender Settings' sidebar.
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
 
 %check
-ctest --test-dir %{_vpath_builddir} --output-on-failure -R '^(lavenderabout(test|uitest)|menuproxymodeltest|lavenderhelptest)$'
+ctest --test-dir %{_vpath_builddir} --output-on-failure -R '^(lavenderabout(test|uitest)|menuproxymodeltest|lavenderhelptest|categoriespagetest)$'
 
 %files
 %license LICENSES/*

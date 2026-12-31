@@ -113,6 +113,38 @@ jobs:
             PATH="$STUB/with-khelpcenter:$PATH" run help_contents
             grep -Fx "khelpcenter help:/systemsettings/index.html" "$OPENED"
           '
+      - name: Search finds installed pages by translated and English names and opens the first
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf -y install glibc-langpack-de
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          export QT_QUICK_BACKEND=software QT_QPA_PLATFORM=xcb QT_LOGGING_RULES="*.debug=false"
+          dbus-run-session -- xvfb-run -a bash -euc '
+            search() {
+              LANG="$1" LAVENDER_SETTINGS_SEARCH="$2" timeout 60 lavender-settings > found 2> found-log || true
+              echo "== $1: $2"; cat found
+            }
+            # The installed KDE Colors page, by its own metadata: no list of names in this test.
+            search C.UTF-8 colors
+            english="$(sed -n "s/^RESULT kcm_colors|//p" found)"; test -n "$english"
+            # A German session finds it by the English word too, and shows the German name.
+            search de_DE.UTF-8 colors
+            german="$(sed -n "s/^RESULT kcm_colors|//p" found)"; test -n "$german"; test "$german" != "$english"
+            search de_DE.UTF-8 "$german"
+            grep -q "^RESULT kcm_colors|" found
+            # Case and punctuation do not matter.
+            search de_DE.UTF-8 "$(printf %s "$german" | tr "[:lower:]" "[:upper:]")!"
+            grep -q "^RESULT kcm_colors|" found
+            # Nothing found, nothing opened.
+            search C.UTF-8 zzqxv
+            grep -Fx "RESULTS 0" found
+            if grep -q "^OPENED" found; then exit 1; fi
+            # The first page found opens through the real sidebar, highlighted in the results.
+            search C.UTF-8 "$english"
+            first="$(sed -n "s/^RESULT \([^|]*\)|.*/\1/p" found | head -n 1)"
+            grep -q "^OPENED $first|[0-9]" found
+          '
       - name: No name shared with KDE's packages (tracker #1013)
         shell: bash
         run: |

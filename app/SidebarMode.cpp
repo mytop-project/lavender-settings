@@ -129,7 +129,6 @@ public:
     std::shared_ptr<QQmlEngine> engine;
     int activeCategoryRow = -1;
     int activeSubCategoryRow = -1;
-    int activeSearchRow = -1;
     qreal headerHeight = 0;
     bool actionMenuVisible = false;
     bool m_defaultsIndicatorsVisible = false;
@@ -219,6 +218,7 @@ void SidebarMode::initEvent()
     d->searchModel = new MenuProxyModel(this);
     d->searchModel->setCategorizedModel(true);
     d->searchModel->setSourceModel(d->flatModel);
+    connect(d->searchModel, &MenuProxyModel::activeRowChanged, this, &SidebarMode::activeSearchRowChanged);
 
     d->subCategoryModel = new SubcategoryModel(d->categorizedModel, this);
     d->mainWidget = new FocusHackWidget();
@@ -329,18 +329,12 @@ void SidebarMode::loadModule(const QModelIndex &activeModule, const QStringList 
 
         d->subCategoryModel->setParentIndex(activeModule);
 
-        if (d->activeSearchRow > -1) {
-            d->activeSearchRow = -1;
-            Q_EMIT activeSearchRowChanged();
-        }
+        d->searchModel->setActiveItem(nullptr);
         Q_EMIT activeCategoryRowChanged();
         Q_EMIT activeSubCategoryRowChanged();
 
     } else if (activeModule.model() == d->subCategoryModel) {
-        if (d->activeSearchRow > -1) {
-            d->activeSearchRow = -1;
-            Q_EMIT activeSearchRowChanged();
-        }
+        d->searchModel->setActiveItem(nullptr);
         d->activeSubCategoryRow = activeModule.row();
         Q_EMIT activeSubCategoryRowChanged();
 
@@ -364,14 +358,11 @@ void SidebarMode::loadModule(const QModelIndex &activeModule, const QStringList 
             Q_EMIT activeSubCategoryRowChanged();
         }
 
-        d->activeSearchRow = activeModule.row();
-        Q_EMIT activeSearchRowChanged();
+        // Follows the item, not the row, so typing more does not leave another result highlighted.
+        d->searchModel->setActiveItem(mi);
 
     } else {
-        if (d->activeSearchRow > -1) {
-            d->activeSearchRow = -1;
-            Q_EMIT activeSearchRowChanged();
-        }
+        d->searchModel->setActiveItem(nullptr);
 
         QModelIndex flatIndex;
 
@@ -480,7 +471,7 @@ void SidebarMode::updateCategoryModel(const QModelIndex &categoryIdx)
 
 int SidebarMode::activeSearchRow() const
 {
-    return d->activeSearchRow;
+    return d->searchModel ? d->searchModel->activeRow() : -1;
 }
 
 int SidebarMode::activeCategoryRow() const

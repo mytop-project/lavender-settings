@@ -85,6 +85,24 @@ if(BUILD_TESTING)
     add_test(NAME menuproxymodeltest COMMAND menuproxymodeltest)
     set_tests_properties(menuproxymodeltest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    # The real sidebar page with stand-in "systemsettings" (SidebarMode) and the real models.
+    set(categoriespagetest_qml "${CMAKE_CURRENT_BINARY_DIR}/categoriespagetest-qml")
+    foreach(qmlfile CategoriesPage.qml CategoryItem.qml HamburgerMenuButton.qml)
+        configure_file(qml/${qmlfile} "${categoriespagetest_qml}/org/kde/systemsettings/${qmlfile}" COPYONLY)
+    endforeach()
+    file(WRITE "${categoriespagetest_qml}/org/kde/systemsettings/qmldir"
+        "module org.kde.systemsettings\nCategoriesPage 1.0 CategoriesPage.qml\nCategoryItem 1.0 CategoryItem.qml\nHamburgerMenuButton 1.0 HamburgerMenuButton.qml\n")
+    configure_file(tests/categoriespagetest-window.qml "${categoriespagetest_qml}/window.qml" COPYONLY)
+    add_executable(categoriespagetest tests/categoriespagetest.cpp MenuProxyModel.cpp MenuItem.cpp MenuModel.cpp)
+    target_include_directories(categoriespagetest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_definitions(categoriespagetest PRIVATE
+        CATEGORIES_PAGE_TEST_IMPORT_DIR="${categoriespagetest_qml}"
+        CATEGORIES_PAGE_TEST_WINDOW="${categoriespagetest_qml}/window.qml")
+    target_link_libraries(categoriespagetest PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Test
+        KF6::ItemModels KF6::ItemViews KF6::KCMUtils KF6::Service KF6::ConfigCore KF6::CoreAddons KF6::I18n KF6::I18nQml)
+    add_test(NAME categoriespagetest COMMAND categoriespagetest)
+    set_tests_properties(categoriespagetest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
     add_executable(lavenderhelptest tests/lavenderhelptest.cpp lavenderhelp.cpp)
     target_include_directories(lavenderhelptest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(lavenderhelptest PRIVATE systemsettings_debug Qt6::Core Qt6::Gui Qt6::Test KF6::CoreAddons KF6::I18n)

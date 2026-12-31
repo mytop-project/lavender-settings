@@ -41,18 +41,51 @@ Kirigami.ScrollablePage {
             spacing: Kirigami.Units.smallSpacing
 
             Keys.onDownPressed: event => {
-                categoryView.currentIndex = 0;
+                if (!mainColumn.searchMode) {
+                    categoryView.currentIndex = 0;
+                    event.accepted = false; // Pass to KeyNavigation.down
+                    return;
+                }
+                // With a search, go to the first page found; categories are only headings there.
+                const row = systemsettings.searchModel.nextSelectableRow(-1, 1);
+                if (row < 0) {
+                    event.accepted = true; // Nothing found: stay in the search field
+                    return;
+                }
+                categoryView.currentIndex = row;
                 event.accepted = false; // Pass to KeyNavigation.down
             }
 
             Kirigami.SearchField {
                 id: searchField
+                objectName: "searchField"
 
                 focus: !Kirigami.InputMethod.willShowOnActive
                 Layout.fillWidth: true
                 onTextChanged: {
                     systemsettings.searchModel.filterRegExp = text;
                 }
+
+                // Screen readers hear how many settings the search found when they come to the field.
+                readonly property string resultSummary: !mainColumn.searchMode ? ""
+                    : systemsettings.searchModel.pageCount === 0
+                        ? i18nc("A search yielded no results", "No items matching your search")
+                        : i18ncp("@info:status search results", "%1 setting found", "%1 settings found", systemsettings.searchModel.pageCount)
+                Accessible.description: resultSummary
+
+                // Enter opens the first page found.
+                function openFirstResult() {
+                    if (!mainColumn.searchMode) {
+                        return;
+                    }
+                    const row = systemsettings.searchModel.nextSelectableRow(-1, 1);
+                    if (row >= 0) {
+                        categoryView.currentIndex = row;
+                        systemsettings.loadModule(systemsettings.searchModel.index(row, 0));
+                    }
+                }
+                Keys.onReturnPressed: openFirstResult()
+                Keys.onEnterPressed: openFirstResult()
 
                 KeyNavigation.right: hamburgerMenuButton
 
@@ -117,6 +150,7 @@ Kirigami.ScrollablePage {
 
     ListView {
         id: categoryView
+        objectName: "categoryView"
 
         model: mainColumn.searchMode ? systemsettings.searchModel : systemsettings.categoryModel
 
@@ -127,10 +161,33 @@ Kirigami.ScrollablePage {
         KeyNavigation.up: searchField
         KeyNavigation.backtab: hamburgerMenuButton
         Keys.onUpPressed: event => {
+            if (mainColumn.searchMode) {
+                // Skip category headings; above the first page found is the search field.
+                const row = systemsettings.searchModel.nextSelectableRow(categoryView.currentIndex, -1);
+                if (row >= 0) {
+                    categoryView.currentIndex = row;
+                    event.accepted = true;
+                    return;
+                }
+                categoryView.currentIndex = -1;
+                event.accepted = false; // Pass to KeyNavigation.up
+                return;
+            }
             if (categoryView.currentIndex === 0) {
                 categoryView.currentIndex = -1;
             }
             event.accepted = false; // Pass to KeyNavigation.up
+        }
+        Keys.onDownPressed: event => {
+            if (!mainColumn.searchMode) {
+                event.accepted = false; // The list moves on its own
+                return;
+            }
+            const row = systemsettings.searchModel.nextSelectableRow(categoryView.currentIndex, 1, categoryView.keyNavigationWraps);
+            if (row >= 0) {
+                categoryView.currentIndex = row;
+            }
+            event.accepted = true;
         }
         Keys.onTabPressed: {
             systemsettings.focusNext();
