@@ -14,7 +14,7 @@
 #include <QMap>
 #include <QStackedWidget>
 
-#include <KActionMenu>
+#include <KActionCollection>
 #include <KConfigDialog>
 #include <KLineEdit>
 #include <KMainWindow>
@@ -71,9 +71,8 @@ private:
     QAction *showIrrelevantAction = nullptr;
     QAction *reportPageSpecificBugAction = nullptr;
     QAction *quitAction = nullptr;
-    // The help menu
+    // The help actions
     QAction *aboutViewAction = nullptr;
-    KActionMenu *helpActionMenu = nullptr;
     // The control module
     QStackedWidget *stackedWidget = nullptr;
     // The module list
