@@ -137,24 +137,28 @@ Qt::ItemFlags MenuProxyModel::flags(const QModelIndex &index) const
     }
 }
 
-void MenuProxyModel::setFilterRegularExpression(const QString &pattern)
+void MenuProxyModel::setFilterRegularExpression(const QString &text)
 {
-    if (pattern == filterRegularExpression()) {
+    // The QML-facing filterRegExp property carries what the user typed, so match it literally.
+    if (text == m_filterText) {
         return;
     }
+    m_filterText = text;
     Q_EMIT layoutAboutToBeChanged();
-    KCategorizedSortFilterProxyModel::setFilterRegularExpression(pattern);
+    KCategorizedSortFilterProxyModel::setFilterRegularExpression(
+        QRegularExpression(QRegularExpression::escape(text), QRegularExpression::CaseInsensitiveOption));
     Q_EMIT layoutChanged();
     Q_EMIT filterRegularExpressionChanged();
 }
 
 QString MenuProxyModel::filterRegularExpression() const
 {
-    return KCategorizedSortFilterProxyModel::filterRegularExpression().pattern();
+    return m_filterText;
 }
 
 void MenuProxyModel::setFilterRegularExpression(const QRegularExpression &regExp)
 {
+    m_filterText = regExp.pattern();
     Q_EMIT layoutAboutToBeChanged();
     KCategorizedSortFilterProxyModel::setFilterRegularExpression(regExp);
     Q_EMIT layoutChanged();

@@ -74,3 +74,12 @@ install(PROGRAMS lavender-settings-launch DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES com.oniimediaworks.lavendersettings.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
 ecm_finalize_qml_module(systemsettings)
+
+if(BUILD_TESTING)
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test)
+    add_executable(menuproxymodeltest tests/menuproxymodeltest.cpp MenuProxyModel.cpp MenuItem.cpp)
+    target_include_directories(menuproxymodeltest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(menuproxymodeltest PRIVATE Qt6::Core Qt6::Gui Qt6::Test KF6::ItemModels KF6::KCMUtils KF6::Service KF6::ConfigCore KF6::CoreAddons)
+    add_test(NAME menuproxymodeltest COMMAND menuproxymodeltest)
+    set_tests_properties(menuproxymodeltest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()

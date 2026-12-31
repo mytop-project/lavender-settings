@@ -18,6 +18,7 @@ BuildRequires:  cmake(Qt6Qml)
 BuildRequires:  cmake(Qt6QuickWidgets)
 BuildRequires:  cmake(KF6Auth)
 BuildRequires:  cmake(KF6Crash)
+BuildRequires:  cmake(KF6CoreAddons)
 BuildRequires:  cmake(KF6ItemViews)
 BuildRequires:  cmake(KF6ItemModels)
 BuildRequires:  cmake(KF6KCMUtils)
@@ -61,7 +62,7 @@ stock page it replaces is left out of Lavender Settings' sidebar.
 desktop-file-validate %{buildroot}%{_datadir}/applications/com.oniimediaworks.lavendersettings.desktop
 
 %check
-ctest --test-dir %{_vpath_builddir} --output-on-failure -R '^lavenderabout(test|uitest)$'
+ctest --test-dir %{_vpath_builddir} --output-on-failure -R '^(lavenderabout(test|uitest)|menuproxymodeltest)$'
 
 %files
 %license LICENSES/*

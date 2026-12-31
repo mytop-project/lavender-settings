@@ -16,7 +16,7 @@
  * Provides a standardised model to be used with views to filter a MenuModel.\n
  * It automatically sorts the items appropriately depending on if it is categorised
  * or not.
- * Call setFilterRegExp(QString) with the desired text to filter to perform searching.
+ * Set the filterRegExp property (matched literally, case-insensitively) to the desired text to perform searching.
  * Items that do not match the search parameters will be disabled, not hidden.
  *
  * @author Will Stephenson <wstephenson@kde.org>
@@ -85,9 +85,11 @@ public:
 
     /**
      * Please see Qt QAbstractItemModel documentation for more details.\n
-     * Reimplemented for internal reasons.
+     * Reimplemented for internal reasons.\n
+     * Backs the QML filterRegExp property: the text is matched literally and case-insensitively.
+     * Use the QRegularExpression overload for a real regular expression.
      */
-    void setFilterRegularExpression(const QString &pattern);
+    void setFilterRegularExpression(const QString &text);
 
     QString filterRegularExpression() const;
 
@@ -106,6 +108,7 @@ Q_SIGNALS:
 
 private:
     bool m_showIrrelevantModules : 1;
+    QString m_filterText;
 };
 
 #endif
