@@ -11,8 +11,10 @@
 #include "ModuleView.h"
 #include "SidebarMode.h"
 #include "kcmmetadatahelpers.h"
+#include "lavenderhelp.h"
 #include "lavenderpages.h"
 
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileInfo>
@@ -37,7 +39,6 @@
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KFileUtils>
-#include <KHelpMenu>
 #include <KIO/JobUiDelegateFactory>
 #include <KIO/OpenUrlJob>
 #include <KLocalizedString>
@@ -50,7 +51,6 @@ SettingsBase::SettingsBase(SidebarMode::ApplicationMode mode, const QString &sta
     , m_startupModule(lavenderPageFor(startupModule))
     , m_startupModuleArgs(startupModuleArgs)
     , m_actionCollection(new KActionCollection(this))
-    , m_helpMenu(new KHelpMenu(this))
 {
     // Prepare the view area
     stackedWidget = new QStackedWidget(this);
@@ -201,8 +201,14 @@ void SettingsBase::initToolBar()
     reportPageSpecificBugAction->setText(i18nd("systemsettings", "Report a Bug in the Current Page…"));
     reportPageSpecificBugAction->setIcon(QIcon::fromTheme(QStringLiteral("tools-report-bug")));
 
-    m_actionCollection->addAction(QStringLiteral("help_report_bug"), m_helpMenu->action(KHelpMenu::menuReportBug));
-    m_actionCollection->addAction(QStringLiteral("help_contents"), m_helpMenu->action(KHelpMenu::menuHelpContents));
+    // Native Help and Report a Bug (lavenderhelp.h). The names are KDE's, so kiosk settings for
+    // "help_report_bug" and "help_contents" still hide them.
+    auto reportBug = m_actionCollection->addAction(KStandardActions::ReportBug, QStringLiteral("help_report_bug"), this, &SettingsBase::reportBug);
+    reportBug->setToolTip(i18n("Report a problem with Lavender Settings in your web browser"));
+    auto handbook = m_actionCollection->addAction(KStandardActions::HelpContents, QStringLiteral("help_contents"), this, &SettingsBase::openHandbook);
+    // Lavender Settings has no handbook of its own; KDE System Settings' handbook describes it.
+    handbook->setText(i18n("KDE System Settings Handbook"));
+    handbook->setToolTip(i18n("Open the KDE System Settings handbook, which Lavender Settings follows"));
     auto aboutApp = m_actionCollection->addAction(QStringLiteral("help_about_app"), this, &SettingsBase::about);
     aboutApp->setText(i18n("About Lavender Settings"));
     aboutApp->setIcon(QIcon::fromTheme(QStringLiteral("help-about")));
@@ -349,6 +355,22 @@ void SettingsBase::about()
     aboutDialog->show();
 }
 
+void SettingsBase::openHandbook()
+{
+    QDesktopServices::openUrl(LavenderHelp::handbookUrl());
+}
+
+void SettingsBase::reportBug()
+{
+    const KAboutData data = KAboutData::applicationData();
+    const QUrl url = LavenderHelp::bugReportUrl(data.bugAddress(), data.displayName(), LavenderHelp::versionDetails());
+    if (!url.isValid()) {
+        qCWarning(SYSTEMSETTINGS_APP_LOG) << "No bug report address for" << data.displayName();
+        return;
+    }
+    QDesktopServices::openUrl(url);
+}
+
 void SettingsBase::loadCurrentView()
 {
     view = new SidebarMode(this, m_mode, m_startupModule, m_startupModuleArgs, m_actionCollection, homeModule, rootModule);
@@ -383,6 +405,30 @@ void SettingsBase::loadCurrentView()
     });
 
     show();
+
+    if (const QString name = qEnvironmentVariable("LAVENDER_SETTINGS_TRIGGER_ACTION"); !name.isEmpty()) {
+        // For the CI check of the installed application: print the menu's actions (name, text,
+        // shortcut, visible), trigger the named one as a click would, and quit.
+        QTimer::singleShot(0, this, [this, name] {
+            for (const char *id : {"report_bug_in_current_module", "help_report_bug", "help_contents", "help_about_app", "help_about_system"}) {
+                if (QAction *action = m_actionCollection->action(QLatin1String(id))) {
+                    std::printf("ACTION %s|%s|%s|%d\n",
+                                id,
+                                action->text().toLocal8Bit().constData(),
+                                action->shortcut().toString(QKeySequence::PortableText).toLocal8Bit().constData(),
+                                int(action->isVisible()));
+                }
+            }
+            std::fflush(stdout);
+            if (QAction *action = m_actionCollection->action(name)) {
+                action->trigger();
+            } else {
+                std::printf("NO ACTION %s\n", name.toLocal8Bit().constData());
+                std::fflush(stdout);
+            }
+            QTimer::singleShot(3000, qApp, &QCoreApplication::quit);
+        });
+    }
 }
 
 void SettingsBase::viewChange(bool state)

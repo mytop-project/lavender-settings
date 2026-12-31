@@ -21,6 +21,7 @@
 
 #include "SettingsBase.h"
 #include "kcmmetadatahelpers.h"
+#include "lavenderhelp.h"
 #include "lavenderpages.h"
 
 int main(int argc, char *argv[])
@@ -45,6 +46,8 @@ int main(int argc, char *argv[])
 
     QApplication application(argc, argv);
     addLavenderPluginDirectory();
+    // After the QApplication, so it replaces the help:/ handler KGuiAddons registered at startup.
+    LavenderHelp::UrlHandler::install(&application);
     // The ki18n application domain must be set before we make any i18n() calls.
     KLocalizedString::setApplicationDomain(QByteArrayLiteral("systemsettings"));
 
@@ -55,6 +58,9 @@ int main(int argc, char *argv[])
                          KAboutLicense::GPL,
                          i18n("(c) 2009, Ben Cooksley"));
     aboutData.setDesktopFileName(QStringLiteral("com.oniimediaworks.lavendersettings"));
+    aboutData.setHomepage(QStringLiteral("https://github.com/mytop-project/lavender-settings"));
+    // Lavender Settings problems go to its own tracker; KDE's pages keep their own BugReportUrl.
+    aboutData.setBugAddress(QByteArrayLiteral("https://github.com/mytop-project/lavender-settings/issues"));
     application.setWindowIcon(QIcon::fromTheme(QStringLiteral("preferences-system")));
 
     aboutData.addAuthor(i18n("Ben Cooksley"), i18n("Maintainer"), QStringLiteral("bcooksley@kde.org"));

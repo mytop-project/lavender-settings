@@ -13,6 +13,8 @@ target_sources(systemsettings PRIVATE
     ExternalAppModule.cpp
     ExternalAppModule.h
     kcmmetadatahelpers.h
+    lavenderhelp.cpp
+    lavenderhelp.h
     lavenderpages.h
     MenuItem.cpp
     MenuItem.h
@@ -82,4 +84,10 @@ if(BUILD_TESTING)
     target_link_libraries(menuproxymodeltest PRIVATE Qt6::Core Qt6::Gui Qt6::Test KF6::ItemModels KF6::ItemViews KF6::KCMUtils KF6::Service KF6::ConfigCore KF6::CoreAddons)
     add_test(NAME menuproxymodeltest COMMAND menuproxymodeltest)
     set_tests_properties(menuproxymodeltest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(lavenderhelptest tests/lavenderhelptest.cpp lavenderhelp.cpp)
+    target_include_directories(lavenderhelptest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(lavenderhelptest PRIVATE systemsettings_debug Qt6::Core Qt6::Gui Qt6::Test KF6::CoreAddons KF6::I18n)
+    add_test(NAME lavenderhelptest COMMAND lavenderhelptest)
+    set_tests_properties(lavenderhelptest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

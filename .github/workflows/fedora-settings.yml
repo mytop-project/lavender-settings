@@ -78,6 +78,41 @@ jobs:
             grep -F org.kde.systemsettings settings-bus
             grep -Ei "(oniimediaworks.*lavender|lavender-settings)" settings-bus
           '
+      - name: Help and Report a Bug open their pages without KHelpMenu or KHelpCenter
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf -y install binutils
+          # Nothing pulls in the handbook viewer, and the binary calls none of KDE's help menu or bug dialog.
+          if rpm -q khelpcenter; then echo "khelpcenter is installed; the browser route is not tested" >&2; exit 1; fi
+          if nm -D --undefined-only /usr/bin/lavender-settings | c++filt | grep -E 'KHelpMenu|KBugReport|KHelpClient'; then exit 1; fi
+          stub="$(mktemp -d)"
+          printf '#!/bin/sh\nprintf "%%s\\n" "$1" >> "$OPENED"\n' > "$stub/browser"
+          printf '#!/bin/sh\nprintf "khelpcenter %%s\\n" "$1" >> "$OPENED"\n' > "$stub/khelpcenter"
+          chmod +x "$stub/browser" "$stub/khelpcenter"
+          cp "$stub/browser" "$stub/xdg-open"
+          mkdir "$stub/with-khelpcenter" && mv "$stub/khelpcenter" "$stub/with-khelpcenter/"
+          export OPENED="$PWD/opened" BROWSER="$stub/browser" PATH="$stub:$PATH" STUB="$stub"
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          export QT_QUICK_BACKEND=software QT_QPA_PLATFORM=xcb LANG=C.UTF-8 QT_LOGGING_RULES="*.debug=false"
+          dbus-run-session -- xvfb-run -a bash -euc '
+            run() {
+              : > "$OPENED"
+              LAVENDER_SETTINGS_TRIGGER_ACTION="$1" timeout 60 lavender-settings > "actions-$1" 2> "log-$1" || true
+              echo "== $1"; cat "actions-$1"; echo "-- opened:"; cat "$OPENED"
+            }
+            run help_contents
+            # Every menu action has a name for screen readers; the handbook keeps F1.
+            test "$(grep -c "^ACTION [a-z_]*|[^|]\+|" actions-help_contents)" = 5
+            grep -Fx "ACTION help_contents|KDE System Settings Handbook|F1|1" actions-help_contents
+            grep -Fx "https://docs.kde.org/index.php?branch=stable5&language=en&application=systemsettings&path=index.html" "$OPENED"
+            run help_report_bug
+            grep -q "^ACTION help_report_bug|&Report Bug…|" actions-help_report_bug
+            grep -q "^https://github.com/mytop-project/lavender-settings/issues/new?body=Lavender%20Settings%20[0-9.]*%0AQt%20" "$OPENED"
+            # With KHelpCenter installed, the handbook opens there, as in KDE.
+            PATH="$STUB/with-khelpcenter:$PATH" run help_contents
+            grep -Fx "khelpcenter help:/systemsettings/index.html" "$OPENED"
+          '
       - name: No name shared with KDE's packages (tracker #1013)
         shell: bash
         run: |

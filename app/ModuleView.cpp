@@ -451,8 +451,8 @@ void ModuleView::moduleHelp()
         return;
     }
 
-    // UrlHandler from KGUIAddons sets a handler for help:/ urls, which opens khelpcenter
-    // if it's available or falls back to opening the relevant page at docs.kde.org
+    // LavenderHelp::UrlHandler (lavenderhelp.h) handles help:/ URLs: KHelpCenter when it is
+    // installed, otherwise the same page on docs.kde.org
     QDesktopServices::openUrl(QUrl(QStringLiteral("help:/") + docPath));
 }
 

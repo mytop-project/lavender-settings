@@ -21,7 +21,6 @@
 
 class QScreen;
 class QDialog;
-class KHelpMenu;
 
 class SettingsBase : public KMainWindow
 {
@@ -45,6 +44,8 @@ private Q_SLOTS:
     void initToolBar();
     void initMenuList(MenuItem *parent);
     void about();
+    void openHandbook();
+    void reportBug();
     void viewChange(bool state);
 
 private Q_SLOTS:
@@ -87,6 +88,5 @@ private:
     QString m_startupModule;
     QStringList m_startupModuleArgs;
     KActionCollection *m_actionCollection;
-    KHelpMenu *m_helpMenu;
 };
 #endif
