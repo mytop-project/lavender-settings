@@ -1,13 +1,13 @@
 # The Devices page and quick setting for Alpine edge (Nura edge, the OnePlus 6T; tracker #1012 stage 1): Lavender
 # Settings' kcms/devices and quicksettings/devices only. Built in CI from the checked-out tree in $_srcroot.
 pkgname=onii-rainbow-devices
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=${_pkgrel:-0}
 pkgdesc="Devices page and quick setting for Onii Rainbow (pair your phone, computers and handhelds)"
 url="https://github.com/mytop-project/lavender-settings"
 arch="aarch64 x86_64"
 license="GPL-2.0-or-later"
-depends="onii-rainbow-agent kirigami kcmutils"
+depends="onii-rainbow-agent kirigami kcmutils rainbow-ui~0.7"
 makedepends="cmake samurai extra-cmake-modules qt6-qtbase-dev qt6-qtdeclarative-dev kcmutils-dev ki18n-dev kcoreaddons-dev"
 checkdepends="dbus"
 options="!fhs"

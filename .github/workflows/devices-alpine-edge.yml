@@ -29,6 +29,12 @@ jobs:
           diff -u /tmp/upstream.xml kcms/devices/dbus/com.oniimediaworks.rainbow.Devices1.xml
       - name: Build and test in alpine:edge
         run: docker run --rm -v "$PWD:/w" -w /w -e PKGREL=${{ github.run_number }} alpine:edge sh /w/packaging/alpine-edge/ci-build.sh
+      - name: Build rainbow-ui (mytop-ui's Qt side) at the pinned tag
+        run: |
+          ref=$(cat packaging/alpine-edge/rainbow-ui.ref)
+          git clone -q --depth 1 --branch "$ref" https://github.com/mytop-project/mytop-ui.git /tmp/mytop-ui
+          docker run --rm -v /tmp/mytop-ui:/w -w /w alpine:edge sh /w/qt/packaging/alpine-edge/ci-build.sh
+          mkdir -p deps && sudo cp -r /tmp/mytop-ui/out/${{ matrix.arch }} deps/
       - name: Install beside stock Plasma Mobile and load the QML module
         run: docker run --rm -v "$PWD:/w" -w /w alpine:edge sh /w/packaging/alpine-edge/ci-install-test.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

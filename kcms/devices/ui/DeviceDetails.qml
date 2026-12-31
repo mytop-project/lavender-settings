@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import com.oniimediaworks.rainbow.devices as Devices
+import com.oniimediaworks.rainbow.ui as RUi
 
 KCM.SimpleKCM {
     id: page
@@ -43,8 +44,19 @@ KCM.SimpleKCM {
         contentItem: QQC2.Button {
             text: i18nc("@action:button", "Forget device")
             icon.name: "edit-delete-remove"
-            palette.buttonText: Kirigami.Theme.negativeTextColor
+            // The danger ink from mytop-ui's shared tones: KDE's negative colour, moved until it reads on this ground.
+            palette.buttonText: forgetTones.dangerInk
             onClicked: forgetDialog.open()
+            RUi.NoticeColors {
+                id: forgetTones
+                ground: Kirigami.Theme.backgroundColor
+                overlaySurface: Kirigami.Theme.alternateBackgroundColor
+                card: Kirigami.Theme.backgroundColor
+                onSurface: Kirigami.Theme.textColor
+                onSurfaceMuted: Kirigami.Theme.disabledTextColor
+                accent: Kirigami.Theme.highlightColor
+                danger: Kirigami.Theme.negativeTextColor
+            }
         }
     }
 
@@ -66,9 +78,10 @@ KCM.SimpleKCM {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
-                QQC2.Label {
+                RUi.StatusLabel {
                     text: page.device.connection === "connected" ? i18nc("@info", "Connected") : i18nc("@info", "Not reachable")
-                    color: Kirigami.Theme.disabledTextColor
+                    tone: page.device.connection === "connected" ? "ok" : "neutral"
+                    Layout.fillWidth: true
                 }
             }
         }
